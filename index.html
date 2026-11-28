@@ -306,42 +306,8 @@
           </p>
         </div>
 
-        <!-- 신랑·신부 따로 관리 (축의금 상호 비공개) 선택 옵션 -->
-        <div class="p-3.5 rounded-2xl bg-stone-50 border-2 border-stone-200/90 hover:border-amber-300 transition-colors">
-          <label for="newWeddingSeparateCheck" class="flex items-start space-x-3 cursor-pointer select-none">
-            <input type="checkbox" id="newWeddingSeparateCheck" onchange="toggleNewWeddingSeparateOption(this.checked)"
-              class="mt-0.5 w-4 h-4 rounded border-stone-300 text-[#C5A059] focus:ring-[#C5A059] accent-[#C5A059] cursor-pointer flex-shrink-0">
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs sm:text-sm font-extrabold text-stone-900">신랑 · 신부 따로 관리 (축의금 상호 비공개)</span>
-                <span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-900 rounded border border-amber-200">선택 옵션</span>
-              </div>
-              <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">
-                체크 시 <strong>신랑 전용 비밀번호</strong>와 <strong>신부 전용 비밀번호</strong>가 각각 부여되어 본인 측 내역·통계·엑셀·PDF만 단독 열람할 수 있습니다. (미체크 시 기존 통합 열람 유지 / 관리자는 항상 양측 통합 관리 가능)
-              </p>
-            </div>
-          </label>
-        </div>
-
-        <!-- 접속 비밀번호 설정 (기본: 통합 관리 모드) -->
-        <div id="singlePasswordSection" class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200/80 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-amber-900 flex items-center space-x-1.5">
-              <i class="fa-solid fa-key text-amber-700"></i>
-              <span>예식 접속 비밀번호 <span class="text-rose-500">*</span></span>
-            </label>
-            <button type="button" onclick="generateRandomPasscodeForNewWedding()"
-              class="btn-tactile text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-900">
-              랜덤 6자리 생성
-            </button>
-          </div>
-          <input type="text" id="newWeddingPassword" required maxlength="20" placeholder="비밀번호 지정 (예: 1234)"
-            class="w-full px-3 py-2 bg-white border-2 border-amber-300 rounded-xl text-sm font-extrabold text-stone-900 text-center tracking-widest outline-none font-mono">
-          <p class="text-[11px] text-amber-800/80">※ 해당 예식의 신랑·신부 및 축의대 인원에게 공유될 전용 비밀번호입니다.</p>
-        </div>
-
-        <!-- 접속 비밀번호 설정 (체크 시: 신랑·신부 별도 비공개 모드) -->
-        <div id="separatePasswordSection" class="hidden space-y-2.5">
+        <!-- 접속 비밀번호 설정 (신랑·신부 단독 비공개 전용) -->
+        <div id="separatePasswordSection" class="space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <!-- 신랑 전용 비밀번호 -->
             <div class="bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200 space-y-2">
@@ -355,9 +321,9 @@
                   랜덤 생성
                 </button>
               </div>
-              <input type="text" id="newWeddingGroomPassword" maxlength="20" placeholder="신랑 전용 비밀번호"
+              <input type="text" id="newWeddingGroomPassword" required maxlength="20" placeholder="신랑 전용 비밀번호"
                 class="w-full px-3 py-2 bg-white border-2 border-blue-300 rounded-xl text-sm font-extrabold text-stone-900 text-center tracking-widest outline-none font-mono">
-              <p class="text-[10px] text-blue-800/80">※ 신랑측 장부 · 엑셀 · PDF만 단독 표시 (통합 열람 불가)</p>
+              <p class="text-[10px] text-blue-800/80">※ 신랑측 장부 · 엑셀 · PDF만 단독 표시</p>
             </div>
 
             <!-- 신부 전용 비밀번호 -->
@@ -372,13 +338,13 @@
                   랜덤 생성
                 </button>
               </div>
-              <input type="text" id="newWeddingBridePassword" maxlength="20" placeholder="신부 전용 비밀번호"
+              <input type="text" id="newWeddingBridePassword" required maxlength="20" placeholder="신부 전용 비밀번호"
                 class="w-full px-3 py-2 bg-white border-2 border-rose-300 rounded-xl text-sm font-extrabold text-stone-900 text-center tracking-widest outline-none font-mono">
-              <p class="text-[10px] text-rose-800/80">※ 신부측 장부 · 엑셀 · PDF만 단독 표시 (통합 열람 불가)</p>
+              <p class="text-[10px] text-rose-800/80">※ 신부측 장부 · 엑셀 · PDF만 단독 표시</p>
             </div>
           </div>
           <p class="text-[11px] text-stone-600 bg-stone-100/90 px-3 py-2 rounded-xl border border-stone-200 leading-relaxed">
-            <i class="fa-solid fa-user-shield text-amber-700 mr-1"></i><strong>관리자 안내:</strong> 신랑·신부는 본인 측 화면과 본인 파일만 볼 수 있으며, 메리담 총괄 관리자는 입장 시 신랑·신부 양측 모두 확인 및 입력할 수 있습니다.
+            <i class="fa-solid fa-user-shield text-amber-700 mr-1"></i><strong>안내:</strong> 모든 예식은 신랑·신부 단독 비공개 모드로 등록되며, 각자 부여된 비밀번호로 본인 측 내역만 열람할 수 있습니다.
           </p>
         </div>
 
@@ -2102,6 +2068,55 @@
           </div>
         </div>
 
+        <!-- Firebase 클라우드 실시간 연동 진단 및 설정 박스 (PC·모바일·태블릿 연동 확인용) -->
+        <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-cloud text-emerald-600 text-sm"></i>
+              <span class="text-xs font-extrabold text-stone-900">PC · 모바일 · 태블릿 클라우드 연동 상태</span>
+            </div>
+            <span id="adminCloudDiagBadge" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-100 text-amber-900 border border-amber-200">
+              연결 확인 중
+            </span>
+          </div>
+
+          <p id="adminCloudDiagMessage" class="text-[11px] text-stone-600 leading-relaxed">
+            Firebase 연결 상태를 확인 중입니다.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="forceManualCloudSync()"
+              class="btn-tactile px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold flex items-center space-x-1">
+              <i class="fa-solid fa-rotate"></i>
+              <span>지금 즉시 강제 동기화</span>
+            </button>
+            <button type="button" onclick="toggleFirebaseConfigBox()"
+              class="btn-tactile px-2.5 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 text-[11px] font-bold flex items-center space-x-1">
+              <i class="fa-solid fa-key text-amber-700"></i>
+              <span>Firebase 설정 입력/확인</span>
+            </button>
+          </div>
+
+          <div id="adminFirebaseConfigPanel" class="hidden pt-2 border-t border-stone-200 space-y-2">
+            <p class="text-[11px] text-stone-500 leading-relaxed">
+              외부 호스팅(Netlify·Firebase Hosting·GitHub Pages 등)에서 PC·모바일·태블릿을 100% 연동하려면 아래에 본인 프로젝트의 <strong>firebaseConfig JSON</strong>을 입력하거나, 코드 상단의 <code>USER_FIREBASE_CONFIG</code>에 직접 붙여넣어 배포해 주세요.
+            </p>
+            <textarea id="adminFirebaseConfigInput" rows="4"
+              placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","storageBucket":"...","messagingSenderId":"...","appId":"..."}'
+              class="w-full p-2.5 bg-white border border-stone-300 rounded-xl text-[11px] font-mono text-stone-800 outline-none focus:border-[#C5A059]"></textarea>
+            <div class="flex items-center justify-end space-x-1.5">
+              <button type="button" onclick="clearCustomFirebaseConfigFromAdmin()"
+                class="px-2.5 py-1.5 rounded-lg bg-stone-200 hover:bg-stone-300 text-stone-700 text-[11px] font-bold">
+                설정 초기화
+              </button>
+              <button type="button" onclick="saveCustomFirebaseConfigFromAdmin()"
+                class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-amber-300 text-[11px] font-bold">
+                Firebase 저장 및 즉시 연결
+              </button>
+            </div>
+          </div>
+        </div>
+
       </div>
 
       <div class="mt-6 pt-4 border-t border-stone-100 flex items-center justify-between gap-2">
@@ -2279,6 +2294,7 @@
     const LOCAL_DELETED_VIRTUAL_KEY = "merrydam_deleted_virtual_v3";
     const LOCAL_DELETED_IDS_KEY = "merrydam_deleted_ids_v3";
     const LOCAL_MASTER_ADMIN_KEY = "merrydam_master_admin_auth_v3";
+    const LOCAL_CUSTOM_FB_CONFIG_KEY = "merrydam_custom_fb_config_v1";
     const GLOBAL_SYNC_TOPIC = "merrydam_live_bus_v6_77985590";
     const LEGACY_SYNC_TOPICS = [
       "merrydam_live_bus_v5_77985590",
@@ -2288,14 +2304,33 @@
     const LOCAL_BLOB_ID_KEY = "merrydam_global_blob_id_v6";
     const CLIENT_INSTANCE_ID = "cli_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
 
+    // ==============================================================
+    // [외부 웹 배포 시 필수] 본인 Firebase 프로젝트 설정값 입력란
+    // Firebase 콘솔 > 프로젝트 설정 > 내 앱(웹)의 firebaseConfig 값을
+    // 아래 객체에 채워 배포하면 PC·모바일·태블릿이 100% 실시간 연동됩니다.
+    // ==============================================================
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
+    };
+
     let db = null;
     let auth = null;
     let currentUser = null;
     let isCloudActive = false;
+    let cloudSyncMode = 'connecting'; // 'firestore' | 'relay' | 'error' | 'connecting'
+    let cloudDiagnosticDetail = '클라우드 실시간 연동 초기화 중...';
+    let hasInitialWeddingsSnap = false;
+    let hasInitialRecordsSnap = false;
     let cloudAuthPromise = null;
     let unsubscribeWeddings = null;
     let unsubscribeRecords = null;
     let globalEventSource = null;
+    let isSseConnected = false;
     let globalSyncBlobId = localStorage.getItem(LOCAL_BLOB_ID_KEY) || localStorage.getItem("merrydam_global_blob_id_v5") || '';
     let isSyncPulling = false;
     let lastPollTimestamp = 0;
@@ -2304,6 +2339,7 @@
     let mergedSnapshotUploadTimer = null;
     let localBroadcastChannel = null;
     const processedSnapshotKeys = new Set();
+    const utf8Encoder = new TextEncoder();
 
     let weddings = [];
     let allRecords = [];
@@ -2970,42 +3006,91 @@
       });
     }
 
-    function setCloudBadgeState(mode) {
+    function setCloudBadgeState(mode, customText = '') {
       const badge = document.getElementById('cloudStatusBadge');
       const dot = document.getElementById('cloudStatusDot');
       const text = document.getElementById('cloudStatusText');
       const textMobile = document.getElementById('cloudStatusTextMobile');
       if (!badge || !dot || !text) return;
 
-      if (mode === 'cloud') {
-        badge.className = 'flex items-center space-x-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-colors whitespace-nowrap';
+      if (mode === 'firestore' || mode === 'cloud') {
+        badge.className = 'btn-tactile flex items-center space-x-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-colors whitespace-nowrap cursor-pointer';
         dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse';
-        text.innerText = 'PC·모바일 실시간 연동 중';
-        if (textMobile) textMobile.innerText = '실시간 연동';
+        text.innerText = customText || 'Firebase 실시간 연동 중';
+        if (textMobile) textMobile.innerText = 'DB 연동됨';
+      } else if (mode === 'relay') {
+        badge.className = 'btn-tactile flex items-center space-x-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200 transition-colors whitespace-nowrap cursor-pointer';
+        dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-sky-500 animate-pulse';
+        text.innerText = customText || '실시간 릴레이 연동 중';
+        if (textMobile) textMobile.innerText = '릴레이 연동';
       } else {
-        badge.className = 'flex items-center space-x-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 transition-colors whitespace-nowrap';
+        badge.className = 'btn-tactile flex items-center space-x-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 transition-colors whitespace-nowrap cursor-pointer';
         dot.className = 'w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-amber-500';
-        text.innerText = '연동 재접속 중';
-        if (textMobile) textMobile.innerText = '재접속 중';
+        text.innerText = customText || '연동 확인 필요';
+        if (textMobile) textMobile.innerText = '연동 확인';
+      }
+
+      updateCloudDiagnosticUI();
+    }
+
+    function updateCloudDiagnosticUI() {
+      const diagBadge = document.getElementById('adminCloudDiagBadge');
+      const diagMsg = document.getElementById('adminCloudDiagMessage');
+      if (!diagBadge || !diagMsg) return;
+
+      if (cloudSyncMode === 'firestore') {
+        diagBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+        diagBadge.innerText = 'Firebase 실시간 DB 연결됨';
+      } else if (cloudSyncMode === 'relay') {
+        diagBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-sky-100 text-sky-800 border border-sky-300';
+        diagBadge.innerText = '보조 릴레이 연동 중 (Firebase 미설정)';
+      } else if (cloudSyncMode === 'error') {
+        diagBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-100 text-rose-800 border border-rose-300';
+        diagBadge.innerText = 'Firebase 연결 오류';
+      } else {
+        diagBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-100 text-amber-900 border border-amber-200';
+        diagBadge.innerText = '연결 확인 중';
+      }
+      diagMsg.innerText = cloudDiagnosticDetail;
+    }
+
+    function fallbackLocalMode(reasonText = '') {
+      isCloudActive = false;
+      if (reasonText) {
+        cloudSyncMode = 'error';
+        cloudDiagnosticDetail = reasonText;
+        setCloudBadgeState('error', 'Firebase 연동 확인 필요');
+      } else {
+        cloudSyncMode = 'relay';
+        cloudDiagnosticDetail = '현재 Firebase 설정이 연결되지 않아 보조 실시간 릴레이로 동작 중입니다. 아래 [Firebase 설정 입력/확인] 또는 코드 상단 USER_FIREBASE_CONFIG에 본인 Firebase 설정을 입력하면 PC·모바일·태블릿이 초고속 DB로 영구 연동됩니다.';
+        setCloudBadgeState('relay', '실시간 릴레이 연동 중');
       }
     }
 
-    function fallbackLocalMode() {
-      // Firestore 연결이 제한된 환경에서도 글로벌 실시간 클라우드 브릿지가 즉시 가동되어 PC·모바일 연동 유지
-      setCloudBadgeState('cloud');
+    function getByteLength(str) {
+      try {
+        return utf8Encoder.encode(String(str || '')).length;
+      } catch (e) {
+        return String(str || '').length * 3;
+      }
+    }
+
+    function isStaticDemoRecord(r) {
+      return r && typeof r.id === 'string' && r.id.startsWith('demo_rec_');
     }
 
     // ==============================================================
     // PC ↔ PC / 모바일 ↔ 모바일 / PC ↔ 모바일 100% 보장형 다중 클라우드 동기화 엔진
-    // (1) 직접 압축 패킷 전송 (외부 저장소 장애 시에도 ntfy 스트림만으로 전체 장부 100% 동기화)
+    // (1) UTF-8 정확한 바이트 계산 기반 분할 전송 (ntfy.sh 4KB 첨부파일 변환 오류 원천 차단)
     // (2) 모바일 브라우저 캐시 방지(cache: 'no-store' + 타임스탬프)
     // (3) 실시간 SSE 스트림 + bytebin 스냅샷 + 동일 기기 탭 BroadcastChannel
     // ==============================================================
     function packCompactLedgerPackets() {
       consolidateWeddingsAndRecords();
-      const validWeddings = weddings.filter(w => !isDummyTestWedding(w) && !deletedIdsSet.has(w.id));
-      const validRecords = allRecords.filter(r => !isDummyTestRecord(r) && !deletedIdsSet.has(r.id));
-      const deletedArr = Array.from(deletedIdsSet).slice(-80);
+      const validWeddings = weddings.filter(w => !isDummyTestWedding(w) && w.id !== VIRTUAL_DEMO_WEDDING_ID && !deletedIdsSet.has(w.id));
+      // 34건 기본 데모 레코드(demo_rec_*)는 모든 기기에 기본 내장되어 있으므로 릴레이 대역폭 낭비 및 4KB 초과를 막기 위해 제외 (실제 등록/추가된 내역만 전송)
+      const validRecords = allRecords.filter(r => !isDummyTestRecord(r) && !isStaticDemoRecord(r) && !deletedIdsSet.has(r.id));
+      const deletedArr = Array.from(deletedIdsSet).slice(-50);
 
       const compactW = validWeddings.map(w => [
         w.id,
@@ -3038,30 +3123,84 @@
         r.weddingCoupleKey || ''
       ]);
 
-      // 한 패킷당 최대 25건씩 분할하여 3.5KB 이하로 안전하게 직접 스트리밍
-      const CHUNK_SIZE = 25;
+      // ntfy.sh 4,096 UTF-8 바이트 제한을 절대 넘지 않도록 3,000 바이트 단위로 안전하게 분할 패킹
+      const MAX_BYTES = 3000;
       const packets = [];
-      if (compactR.length === 0) {
+
+      // 1) 예식 목록 패킷 먼저 안전하게 패킹
+      if (compactW.length > 0 || deletedArr.length > 0) {
+        let curW = [];
+        for (let i = 0; i < compactW.length; i++) {
+          const testPkt = {
+            type: 'compact_sync',
+            cw: [...curW, compactW[i]],
+            cr: [],
+            deletedIds: packets.length === 0 ? deletedArr : [],
+            sender: CLIENT_INSTANCE_ID,
+            ts: Date.now()
+          };
+          if (curW.length > 0 && getByteLength(JSON.stringify(testPkt)) > MAX_BYTES) {
+            packets.push({
+              type: 'compact_sync',
+              cw: curW,
+              cr: [],
+              deletedIds: packets.length === 0 ? deletedArr : [],
+              sender: CLIENT_INSTANCE_ID,
+              ts: Date.now()
+            });
+            curW = [compactW[i]];
+          } else {
+            curW.push(compactW[i]);
+          }
+        }
         packets.push({
           type: 'compact_sync',
-          cw: compactW,
+          cw: curW,
           cr: [],
-          deletedIds: deletedArr,
+          deletedIds: packets.length === 0 ? deletedArr : [],
           sender: CLIENT_INSTANCE_ID,
           ts: Date.now()
         });
-      } else {
-        for (let i = 0; i < compactR.length; i += CHUNK_SIZE) {
+      }
+
+      // 2) 축의금 접수 레코드 패킷을 3,000 UTF-8 바이트 이하로 분할 패킹
+      if (compactR.length > 0) {
+        let curR = [];
+        for (let i = 0; i < compactR.length; i++) {
+          const testPkt = {
+            type: 'compact_sync',
+            cw: [],
+            cr: [...curR, compactR[i]],
+            deletedIds: [],
+            sender: CLIENT_INSTANCE_ID,
+            ts: Date.now()
+          };
+          if (curR.length > 0 && getByteLength(JSON.stringify(testPkt)) > MAX_BYTES) {
+            packets.push({
+              type: 'compact_sync',
+              cw: [],
+              cr: curR,
+              deletedIds: [],
+              sender: CLIENT_INSTANCE_ID,
+              ts: Date.now()
+            });
+            curR = [compactR[i]];
+          } else {
+            curR.push(compactR[i]);
+          }
+        }
+        if (curR.length > 0) {
           packets.push({
             type: 'compact_sync',
-            cw: i === 0 ? compactW : [],
-            cr: compactR.slice(i, i + CHUNK_SIZE),
-            deletedIds: i === 0 ? deletedArr : [],
+            cw: [],
+            cr: curR,
+            deletedIds: [],
             sender: CLIENT_INSTANCE_ID,
             ts: Date.now()
           });
         }
       }
+
       return packets;
     }
 
@@ -3113,7 +3252,7 @@
     function getCustomDataSnapshot() {
       consolidateWeddingsAndRecords();
       const customWeddings = weddings.filter(w => !isDummyTestWedding(w) && !deletedIdsSet.has(w.id));
-      const customRecords = allRecords.filter(r => !isDummyTestRecord(r) && !deletedIdsSet.has(r.id));
+      const customRecords = allRecords.filter(r => !isDummyTestRecord(r) && !isStaticDemoRecord(r) && !deletedIdsSet.has(r.id));
       const deletedArr = Array.from(deletedIdsSet);
       return {
         weddings: customWeddings,
@@ -3129,13 +3268,13 @@
       let totalCount = 0;
       for (let i = 0; i < allRecords.length; i++) {
         const r = allRecords[i];
-        if (!r || isDummyTestRecord(r) || deletedIdsSet.has(r.id) || deletedIdsSet.has(r.weddingId)) continue;
+        if (!r || isDummyTestRecord(r) || isStaticDemoRecord(r) || deletedIdsSet.has(r.id) || deletedIdsSet.has(r.weddingId)) continue;
         totalCount++;
         if (r.side === 'groom') gCount++;
         else if (r.side === 'bride') bCount++;
       }
       return {
-        wCount: weddings.filter(w => !isDummyTestWedding(w) && !deletedIdsSet.has(w.id)).length,
+        wCount: weddings.filter(w => !isDummyTestWedding(w) && w.id !== VIRTUAL_DEMO_WEDDING_ID && !deletedIdsSet.has(w.id)).length,
         totalCount,
         groomCount: gCount,
         brideCount: bCount
@@ -3405,16 +3544,20 @@
     }
 
     async function broadcastCompactPacketsDirect() {
+      if (isCloudActive) return true; // Firebase Firestore가 정상 연결된 경우 보조 릴레이 과다 전송 생략
       try {
         const packets = packCompactLedgerPackets();
         for (let i = 0; i < packets.length; i++) {
-          await fetchWithTimeout(`https://ntfy.sh/${GLOBAL_SYNC_TOPIC}`, {
+          const bodyStr = JSON.stringify(packets[i]);
+          if (getByteLength(bodyStr) > 3900) continue;
+          const res = await fetchWithTimeout(`https://ntfy.sh/${GLOBAL_SYNC_TOPIC}`, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-            body: JSON.stringify(packets[i])
+            body: bodyStr
           }, 4500);
+          if (res.status === 429) break; // 동일 Wi-Fi 속도제한 감지 시 즉시 중단
           if (packets.length > 1 && i < packets.length - 1) {
-            await new Promise(r => setTimeout(r, 180));
+            await new Promise(r => setTimeout(r, 350));
           }
         }
         return true;
@@ -3424,6 +3567,8 @@
     }
 
     async function uploadFullSnapshotToCloud(notifyStream = true) {
+      if (isCloudActive) return null; // Firebase Firestore 직접 연결 시 별도 릴레이 스냅샷 불필요
+
       const snapshotData = getCustomDataSnapshot();
       // 예식이 1개라도 있으면 하객 레코드가 0건이어도 반드시 스냅샷 및 패킷을 업로드하여 카톡/타 기기에서 비밀번호가 즉시 인식되도록 보장
       if (snapshotData.weddings.length === 0 && snapshotData.records.length === 0 && snapshotData.deletedIds.length === 0) {
@@ -3450,7 +3595,6 @@
 
       if (notifyStream) {
         const myDigest = getLocalLedgerDigest();
-        // 1. bytebin 스냅샷 업로드가 성공했고 데이터가 많을 때는 가벼운 snapshot_ptr로 전송하여 웨딩홀 동일 Wi-Fi 속도제한(HTTP 429) 원천 방지
         if (uploadedKey) {
           try {
             await fetchWithTimeout(`https://ntfy.sh/${GLOBAL_SYNC_TOPIC}`, {
@@ -3466,8 +3610,7 @@
             }, 4000);
           } catch (e) {}
         }
-        // 2. bytebin 접근이 제한된 모바일/인앱 환경이거나 건수가 50건 이하일 때는 직접 압축 패킷도 함께 전송하여 100% 수신 보장
-        if (!uploadedKey || snapshotData.records.length <= 50) {
+        if (!uploadedKey || snapshotData.records.length <= 40) {
           await broadcastCompactPacketsDirect();
         }
       }
@@ -3475,8 +3618,9 @@
     }
 
     async function broadcastLocalStateToPeers() {
+      if (isCloudActive) return;
       const now = Date.now();
-      if (now - lastPeerBroadcastTs < 3500) return;
+      if (now - lastPeerBroadcastTs < 5000) return;
       lastPeerBroadcastTs = now;
 
       const snap = getCustomDataSnapshot();
@@ -3487,6 +3631,7 @@
 
     async function broadcastGlobalEvent(eventObj) {
       notifyLocalTabs();
+      if (isCloudActive) return; // Firebase Firestore 실시간 리스너가 즉시 전파하므로 중복 릴레이 전송 방지
 
       // 1. 단건 이벤트(신규 접수/수정/예식 등록)에 현재 내 기기의 신랑·신부 건수 요약(digest)을 동봉하여 즉시 전송
       const immediatePayload = {
@@ -3498,14 +3643,16 @@
 
       try {
         const bodyStr = JSON.stringify(immediatePayload);
-        if (bodyStr.length < 3800) {
+        if (getByteLength(bodyStr) < 3600) {
           await fetchWithTimeout(`https://ntfy.sh/${GLOBAL_SYNC_TOPIC}`, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
             body: bodyStr
           }, 4000);
         }
-        setCloudBadgeState('cloud');
+        if (cloudSyncMode !== 'firestore') {
+          setCloudBadgeState('relay');
+        }
       } catch (e) {}
 
       // 2. 이어서 전체 장부 합본 스냅샷을 백그라운드로 동기화하여 누락 0% 보장
@@ -3600,9 +3747,17 @@
     }
 
     async function pullLatestFromAllClouds(force = false) {
+      if (isCloudActive) {
+        // Firebase Firestore가 활성화된 경우 onSnapshot이 실시간 동기화를 처리하므로 불필요한 외부 폴링 생략
+        if (force) {
+          await syncLocalDataToCloud();
+        }
+        return;
+      }
+
       const now = Date.now();
       if (isSyncPulling) return;
-      if (!force && now - lastPollTimestamp < 2500) return;
+      if (!force && now - lastPollTimestamp < 8000) return;
 
       isSyncPulling = true;
       lastPollTimestamp = now;
@@ -3612,7 +3767,6 @@
           await fetchAndApplySnapshotKey(globalSyncBlobId, force);
         }
 
-        // ntfy.sh는 since=all 사용 시 HTTP 400을 반환하므로 표준 Go 시간 포맷인 24h를 사용하여 모바일/카톡/PC에서 100% 수신 보장
         const sinceParam = (force || lastSeenServerTime === 0) ? '24h' : String(lastSeenServerTime);
         const streamRes = await fetchWithTimeout(
           `https://ntfy.sh/${GLOBAL_SYNC_TOPIC}/json?poll=1&since=${sinceParam}&_cb=${Date.now()}`,
@@ -3622,7 +3776,9 @@
         if (streamRes.ok) {
           const text = await streamRes.text();
           await parseAndApplyNtfyLines(text, force);
-          setCloudBadgeState('cloud');
+          if (cloudSyncMode !== 'firestore') {
+            setCloudBadgeState('relay');
+          }
           const gateHint = document.getElementById('gateSyncStatusHint');
           if (gateHint) {
             gateHint.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>실시간 연동됨</span>';
@@ -3635,6 +3791,7 @@
     }
 
     async function requestPeerSyncSignal() {
+      if (isCloudActive) return;
       try {
         await fetchWithTimeout(`https://ntfy.sh/${GLOBAL_SYNC_TOPIC}`, {
           method: 'POST',
@@ -3649,19 +3806,28 @@
     }
 
     async function forceManualCloudSync() {
-      showToast('PC·모바일 전체 기기의 최신 데이터를 동기화 및 중복 검수하고 있습니다...', 'info');
+      showToast('PC·모바일·태블릿 최신 데이터를 동기화 및 검수하고 있습니다...', 'info');
+      if (isCloudActive && db && currentUser) {
+        await syncLocalDataToCloud();
+        consolidateWeddingsAndRecords();
+        if (activeWedding) filterRecordsForActiveWedding();
+        showToast('Firebase 실시간 DB 동기화 및 중복 검수가 완료되었습니다!', 'success');
+        return;
+      }
+
       await requestPeerSyncSignal();
       await recoverFromLegacyTopicsOnce();
       await pullLatestFromAllClouds(true);
-      if (allRecords.length > 0) {
+      if (allRecords.length > 0 || weddings.length > 0) {
         await uploadFullSnapshotToCloud(true);
       }
       consolidateWeddingsAndRecords();
       if (activeWedding) filterRecordsForActiveWedding();
-      showToast('PC·모바일 최신 장부 동기화 및 중복 제거가 완료되었습니다!', 'success');
+      showToast('클라우드 릴레이 최신 장부 동기화 및 중복 제거가 완료되었습니다!', 'success');
     }
 
     function connectRealtimeSseStream() {
+      if (isCloudActive) return;
       try {
         if (globalEventSource) {
           globalEventSource.close();
@@ -3669,7 +3835,8 @@
         }
         globalEventSource = new EventSource(`https://ntfy.sh/${GLOBAL_SYNC_TOPIC}/sse`);
         globalEventSource.onopen = () => {
-          setCloudBadgeState('cloud');
+          isSseConnected = true;
+          if (!isCloudActive) setCloudBadgeState('relay');
         };
         globalEventSource.onmessage = (event) => {
           try {
@@ -3679,24 +3846,25 @@
             }
             if (data && data.message) {
               handleRawEnvelopeMessage(data.message);
-              setCloudBadgeState('cloud');
+              if (!isCloudActive) setCloudBadgeState('relay');
             }
           } catch (e) {}
         };
         globalEventSource.onerror = () => {
+          isSseConnected = false;
           setTimeout(() => {
-            if (!globalEventSource || globalEventSource.readyState === EventSource.CLOSED) {
+            if (!isCloudActive && (!globalEventSource || globalEventSource.readyState === EventSource.CLOSED)) {
               connectRealtimeSseStream();
             }
-          }, 5000);
+          }, 8000);
         };
       } catch (e) {}
     }
 
     function startGlobalRealtimeStream() {
-      // 동일 PC 내 다중 브라우저 탭 즉시 연동
+      // 동일 기기 내 다중 브라우저 탭 즉시 연동
       try {
-        if (typeof BroadcastChannel !== 'undefined') {
+        if (typeof BroadcastChannel !== 'undefined' && !localBroadcastChannel) {
           localBroadcastChannel = new BroadcastChannel('merrydam_local_tab_sync_v6');
           localBroadcastChannel.onmessage = (ev) => {
             if (ev.data && ev.data.sender !== CLIENT_INSTANCE_ID && ev.data.snapshot) {
@@ -3715,50 +3883,118 @@
         });
       } catch (e) {}
 
-      connectRealtimeSseStream();
+      // Firebase Firestore가 연결되지 않은 경우에만 보조 릴레이 SSE 및 폴링 가동 (동일 Wi-Fi 속도제한 방지)
+      if (!isCloudActive) {
+        connectRealtimeSseStream();
 
-      (async () => {
-        // 0. 카카오톡 공유 링크(?w=...&s=...)로 접속한 경우 URL 내장 예식 정보와 스냅샷을 즉시 복원
-        await applyUrlSharedWeddingParams();
-        // 1. 이전 버전 토픽(v5 등)에 다른 PC가 올려둔 예식/하객 데이터까지 모두 복원
-        await recoverFromLegacyTopicsOnce();
-        // 2. 현재 활성 토픽(v6)에서 전체 히스토리 병합
-        await pullLatestFromAllClouds(true);
-        // 3. 다른 PC/모바일에게 최신 장부 요청 신호를 보내고, 내 기기의 예식/장부도 즉시 업로드
-        await requestPeerSyncSignal();
-        if (weddings.length > 0 || allRecords.length > 0) {
-          await uploadFullSnapshotToCloud(true);
-        }
-      })();
+        (async () => {
+          await applyUrlSharedWeddingParams();
+          await recoverFromLegacyTopicsOnce();
+          await pullLatestFromAllClouds(true);
+          await requestPeerSyncSignal();
+          if (weddings.length > 0 || allRecords.length > 0) {
+            await uploadFullSnapshotToCloud(true);
+          }
+        })();
 
-      // 3.5초 주기로 캐시 우회 폴링 수행 (카카오톡 인앱 브라우저 및 모바일 백그라운드 완벽 호환)
-      setInterval(() => {
-        if (document.visibilityState !== 'hidden') {
-          pullLatestFromAllClouds(false);
-        }
-      }, 3500);
+        // 15초 주기로 백그라운드 폴링 수행 (SSE가 0초 실시간 수신, 폴링은 누락 보완용으로 HTTP 429 원천 차단)
+        setInterval(() => {
+          if (!isCloudActive && document.visibilityState !== 'hidden') {
+            pullLatestFromAllClouds(false);
+          }
+        }, 15000);
 
-      window.addEventListener('focus', () => {
-        pullLatestFromAllClouds(true);
-      });
-      document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') {
-          pullLatestFromAllClouds(true);
+        window.addEventListener('focus', () => {
+          if (!isCloudActive) pullLatestFromAllClouds(true);
+        });
+        document.addEventListener('visibilitychange', () => {
+          if (!isCloudActive && document.visibilityState === 'visible') {
+            pullLatestFromAllClouds(true);
+          }
+        });
+      }
+    }
+
+    function resolveFirebaseConfig() {
+      // 1순위: 환경 주입 __firebase_config
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        } catch (e) {}
+      }
+      // 2순위: 코드 상단 USER_FIREBASE_CONFIG (외부 호스팅 시 PC·모바일·태블릿 자동 공유)
+      if (USER_FIREBASE_CONFIG && USER_FIREBASE_CONFIG.apiKey && USER_FIREBASE_CONFIG.projectId) {
+        return USER_FIREBASE_CONFIG;
+      }
+      // 3순위: 관리자 센터에서 기기에 직접 저장한 Firebase 설정
+      try {
+        const saved = localStorage.getItem(LOCAL_CUSTOM_FB_CONFIG_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
         }
-      });
+      } catch (e) {}
+      return null;
+    }
+
+    function toggleFirebaseConfigBox() {
+      const panel = document.getElementById('adminFirebaseConfigPanel');
+      const input = document.getElementById('adminFirebaseConfigInput');
+      if (!panel) return;
+      panel.classList.toggle('hidden');
+      if (!panel.classList.contains('hidden') && input && !input.value.trim()) {
+        const cur = resolveFirebaseConfig();
+        if (cur) {
+          input.value = JSON.stringify(cur, null, 2);
+        }
+      }
+    }
+
+    function saveCustomFirebaseConfigFromAdmin() {
+      const input = document.getElementById('adminFirebaseConfigInput');
+      if (!input) return;
+      let raw = input.value.trim();
+      if (!raw) {
+        showToast('Firebase 설정 JSON을 입력해 주세요.', 'warning');
+        return;
+      }
+      try {
+        // JS 객체 복사본(apiKey: "...") 형태도 JSON으로 자동 보정 파싱
+        raw = raw.replace(/^const\s+\w+\s*=\s*/i, '').replace(/;\s*$/, '');
+        const normalized = raw.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":').replace(/'/g, '"').replace(/,\s*}/g, '}');
+        const parsed = JSON.parse(normalized);
+        if (!parsed.apiKey || !parsed.projectId) {
+          showToast('apiKey와 projectId가 포함된 올바른 firebaseConfig를 입력해 주세요.', 'warning');
+          return;
+        }
+        localStorage.setItem(LOCAL_CUSTOM_FB_CONFIG_KEY, JSON.stringify(parsed));
+        showToast('Firebase 설정이 저장되었습니다. 즉시 연결을 시작합니다...', 'success');
+        initCloudConnection();
+      } catch (err) {
+        showToast('JSON 형식이 올바르지 않습니다. Firebase 콘솔의 firebaseConfig 중괄호 { ... } 내용을 붙여넣어 주세요.', 'error');
+      }
+    }
+
+    function clearCustomFirebaseConfigFromAdmin() {
+      try { localStorage.removeItem(LOCAL_CUSTOM_FB_CONFIG_KEY); } catch (e) {}
+      const input = document.getElementById('adminFirebaseConfigInput');
+      if (input) input.value = '';
+      showToast('기기에 저장된 Firebase 설정을 초기화했습니다.', 'info');
+      fallbackLocalMode();
     }
 
     async function syncLocalDataToCloud() {
       if (!db || !currentUser) return;
       try {
-        const customWeddings = weddings.filter(w => !isDummyTestWedding(w) && !deletedIdsSet.has(w.id));
+        const customWeddings = weddings.filter(w => !isDummyTestWedding(w) && w.id !== VIRTUAL_DEMO_WEDDING_ID && !deletedIdsSet.has(w.id));
         for (const w of customWeddings) {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'weddings', w.id), w);
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'weddings', w.id), w, { merge: true });
         }
 
-        const customRecords = allRecords.filter(r => !isDummyTestRecord(r) && !deletedIdsSet.has(r.id));
+        const customRecords = allRecords.filter(r => !isDummyTestRecord(r) && !isStaticDemoRecord(r) && !deletedIdsSet.has(r.id));
         for (const r of customRecords) {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cash_gifts', r.id), r);
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cash_gifts', r.id), r, { merge: true });
         }
       } catch (e) {
         console.warn('Initial local-to-cloud sync note:', e);
@@ -3766,64 +4002,88 @@
     }
 
     async function writeCloudDoc(collectionName, docId, dataObj) {
-      // 1. 글로벌 실시간 클라우드 브릿지로 즉시 전송 (PC ↔ 모바일 즉시 반영 보장)
-      const evType = collectionName === 'weddings' ? 'w_upsert' : 'r_upsert';
-      broadcastGlobalEvent({
-        type: evType,
-        item: dataObj,
-        deletedIds: Array.from(deletedIdsSet),
-        ts: Date.now()
-      });
-
-      // 2. Firebase Firestore 저장
+      // 1. Firebase Firestore 최우선 실시간 저장 (PC·모바일·태블릿 0.3초 즉시 반영)
+      let firestoreOk = false;
       try {
         if (cloudAuthPromise) {
           await cloudAuthPromise;
         }
         if (db && currentUser) {
-          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', collectionName, docId), dataObj);
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', collectionName, docId), dataObj, { merge: true });
           isCloudActive = true;
-          setCloudBadgeState('cloud');
+          firestoreOk = true;
+          cloudSyncMode = 'firestore';
+          cloudDiagnosticDetail = `Firebase Firestore 실시간 DB에 정상 연결되었습니다. (프로젝트: ${db.app.options.projectId || appId}, 경로: /artifacts/${appId}/public/data)`;
+          setCloudBadgeState('firestore');
         }
       } catch (err) {
         console.warn(`Cloud write (${collectionName}/${docId}) note:`, err);
+        if (err && err.code === 'permission-denied') {
+          fallbackLocalMode('Firestore 쓰기 권한이 거부되었습니다. Firebase 콘솔 > Firestore Database > 규칙(Rules) 탭에서 규칙을 [게시(Publish)]해 주세요.');
+        }
+      }
+
+      // 2. Firebase 미연결 환경일 경우 보조 실시간 릴레이로 즉시 전파
+      if (!firestoreOk) {
+        const evType = collectionName === 'weddings' ? 'w_upsert' : 'r_upsert';
+        broadcastGlobalEvent({
+          type: evType,
+          item: dataObj,
+          deletedIds: Array.from(deletedIdsSet),
+          ts: Date.now()
+        });
+      } else {
+        notifyLocalTabs();
       }
     }
 
     async function deleteCloudDoc(collectionName, docId) {
-      broadcastGlobalEvent({
-        type: 'delete_id',
-        targetId: docId,
-        deletedIds: Array.from(deletedIdsSet),
-        ts: Date.now()
-      });
-
+      let firestoreOk = false;
       try {
         if (cloudAuthPromise) {
           await cloudAuthPromise;
         }
         if (db && currentUser) {
           await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', collectionName, docId));
+          firestoreOk = true;
         }
       } catch (err) {
         console.warn(`Cloud delete (${collectionName}/${docId}) note:`, err);
       }
+
+      if (!firestoreOk) {
+        broadcastGlobalEvent({
+          type: 'delete_id',
+          targetId: docId,
+          deletedIds: Array.from(deletedIdsSet),
+          ts: Date.now()
+        });
+      } else {
+        notifyLocalTabs();
+      }
     }
 
     async function initCloudConnection() {
-      startGlobalRealtimeStream();
+      const parsedConfig = resolveFirebaseConfig();
 
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+      if (!parsedConfig) {
         fallbackLocalMode();
+        startGlobalRealtimeStream();
         return;
       }
 
       try {
-        const parsedConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        const app = initializeApp(parsedConfig);
+        if (unsubscribeWeddings) { unsubscribeWeddings(); unsubscribeWeddings = null; }
+        if (unsubscribeRecords) { unsubscribeRecords(); unsubscribeRecords = null; }
+        hasInitialWeddingsSnap = false;
+        hasInitialRecordsSnap = false;
+
+        const appName = 'merrydam_fb_' + (parsedConfig.projectId || 'default');
+        const app = initializeApp(parsedConfig, appName + '_' + Date.now().toString(36));
         auth = getAuth(app);
         db = getFirestore(app);
 
+        // RULE 3: 모든 Firestore 쿼리 실행 전에 인증(CustomToken 우선, 없으면 익명 로그인) 완료 보장
         cloudAuthPromise = (async () => {
           if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
             try {
@@ -3843,49 +4103,83 @@
         await cloudAuthPromise;
 
         if (!currentUser) {
-          fallbackLocalMode();
+          fallbackLocalMode('Firebase 익명 인증을 완료하지 못했습니다. Firebase 콘솔 > Authentication > Sign-in method에서 [익명(Anonymous)] 로그인을 사용 설정해 주세요.');
+          startGlobalRealtimeStream();
           return;
         }
 
+        // 보조 릴레이 SSE가 켜져 있었다면 중지 (Firestore 단일 실시간 채널로 깔끔하게 동작)
+        if (globalEventSource) {
+          globalEventSource.close();
+          globalEventSource = null;
+        }
+
         isCloudActive = true;
-        setCloudBadgeState('cloud');
+        cloudSyncMode = 'firestore';
+        cloudDiagnosticDetail = `Firebase Firestore 실시간 DB에 정상 연결되었습니다. (프로젝트: ${parsedConfig.projectId}, 경로: /artifacts/${appId}/public/data) — PC·모바일·태블릿에서 입력 즉시 0.3초 내 상호 동기화됩니다.`;
+        setCloudBadgeState('firestore');
 
-        // 로컬에 먼저 등록되어 있던 예식 및 접수 내역을 클라우드로 즉시 동기화 업로드
-        await syncLocalDataToCloud();
+        const gateHint = document.getElementById('gateSyncStatusHint');
+        if (gateHint) {
+          gateHint.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>Firebase 실시간 연동됨</span>';
+        }
 
+        // RULE 1: strict path /artifacts/{appId}/public/data/{collectionName}
         const weddingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'weddings');
         const recordsCol = collection(db, 'artifacts', appId, 'public', 'data', 'cash_gifts');
 
         unsubscribeWeddings = onSnapshot(weddingsCol, (snapshot) => {
+          if (!currentUser) return;
           isCloudActive = true;
-          setCloudBadgeState('cloud');
+          cloudSyncMode = 'firestore';
+          setCloudBadgeState('firestore');
 
-          const { seededWeddings } = getSeededDefaults();
-          const map = new Map();
-          seededWeddings.forEach(w => {
-            if (!deletedIdsSet.has(w.id)) map.set(w.id, w);
-          });
+          if (!hasInitialWeddingsSnap) {
+            hasInitialWeddingsSnap = true;
+            const { seededWeddings } = getSeededDefaults();
+            const map = new Map();
+            seededWeddings.forEach(w => {
+              if (!deletedIdsSet.has(w.id)) map.set(w.id, w);
+            });
 
-          const cloudIds = new Set();
-          snapshot.forEach(docSnap => {
-            const data = docSnap.data();
-            if (data && data.id && !isDummyTestWedding(data) && !deletedIdsSet.has(data.id)) {
-              map.set(data.id, data);
-              cloudIds.add(data.id);
-            }
-          });
-
-          // 현재 기기에만 있고 아직 클라우드에 올라가지 않은 예식 보존 및 업로드
-          weddings.forEach(localW => {
-            if (!isDummyTestWedding(localW) && !deletedIdsSet.has(localW.id)) {
-              if (!cloudIds.has(localW.id)) {
-                map.set(localW.id, localW);
-                writeCloudDoc('weddings', localW.id, localW);
+            const cloudIds = new Set();
+            snapshot.forEach(docSnap => {
+              const data = docSnap.data();
+              if (data && data.id && !isDummyTestWedding(data)) {
+                deletedIdsSet.delete(data.id);
+                map.set(data.id, data);
+                cloudIds.add(data.id);
               }
-            }
-          });
+            });
 
-          weddings = Array.from(map.values());
+            // 최초 1회 연결 시에만 기기에 먼저 등록되어 있던 미업로드 예식을 클라우드로 안전하게 업로드
+            weddings.forEach(localW => {
+              if (!isDummyTestWedding(localW) && localW.id !== VIRTUAL_DEMO_WEDDING_ID && !deletedIdsSet.has(localW.id)) {
+                if (!cloudIds.has(localW.id)) {
+                  map.set(localW.id, localW);
+                  setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'weddings', localW.id), localW, { merge: true }).catch(() => {});
+                }
+              }
+            });
+
+            weddings = Array.from(map.values());
+          } else {
+            // 이후 실시간 변경사항(추가·수정·삭제)은 docChanges()로 정확히 반영하여 삭제된 항목이 되살아나는 루프 원천 차단
+            snapshot.docChanges().forEach(change => {
+              const data = change.doc.data();
+              const docId = data?.id || change.doc.id;
+              if (change.type === 'removed') {
+                markIdDeleted(docId);
+                weddings = weddings.filter(w => w.id !== docId);
+              } else if (data && docId && !isDummyTestWedding(data)) {
+                deletedIdsSet.delete(docId);
+                const idx = weddings.findIndex(w => w.id === docId);
+                if (idx === -1) weddings.unshift(data);
+                else weddings[idx] = { ...weddings[idx], ...data };
+              }
+            });
+          }
+
           consolidateWeddingsAndRecords();
           sortWeddingsByRecent();
           saveLocalBackup();
@@ -3899,53 +4193,93 @@
           } else {
             checkRestorableSession();
           }
-        }, () => {
-          fallbackLocalMode();
+        }, (snapErr) => {
+          console.warn('Firestore weddings snapshot error:', snapErr);
+          const msg = snapErr?.code === 'permission-denied'
+            ? 'Firestore 읽기 권한이 거부되었습니다. Firebase 콘솔에서 firestore.rules 규칙을 [게시(Publish)]해 주세요.'
+            : `Firestore 예식 목록 연결 오류(${snapErr?.code || 'unknown'}). 보조 릴레이로 전환합니다.`;
+          fallbackLocalMode(msg);
+          startGlobalRealtimeStream();
         });
 
         unsubscribeRecords = onSnapshot(recordsCol, (snapshot) => {
+          if (!currentUser) return;
           isCloudActive = true;
-          setCloudBadgeState('cloud');
+          cloudSyncMode = 'firestore';
+          setCloudBadgeState('firestore');
 
-          const { seededRecords } = getSeededDefaults();
-          const map = new Map();
-          seededRecords.forEach(r => {
-            if (!deletedIdsSet.has(r.id) && !deletedIdsSet.has(r.weddingId)) {
-              map.set(r.id, r);
-            }
-          });
-
-          const cloudRecIds = new Set();
-          snapshot.forEach(docSnap => {
-            const data = docSnap.data();
-            if (data && data.id && !isDummyTestRecord(data) && !deletedIdsSet.has(data.id)) {
-              map.set(data.id, data);
-              cloudRecIds.add(data.id);
-            }
-          });
-
-          // 현재 기기에만 있고 클라우드에 아직 반영되지 않은 접수 내역 보존 및 자동 업로드
-          allRecords.forEach(localR => {
-            if (!isDummyTestRecord(localR) && !deletedIdsSet.has(localR.id)) {
-              if (!cloudRecIds.has(localR.id)) {
-                map.set(localR.id, localR);
-                writeCloudDoc('cash_gifts', localR.id, localR);
+          if (!hasInitialRecordsSnap) {
+            hasInitialRecordsSnap = true;
+            const { seededRecords } = getSeededDefaults();
+            const map = new Map();
+            seededRecords.forEach(r => {
+              if (!deletedIdsSet.has(r.id) && !deletedIdsSet.has(r.weddingId)) {
+                map.set(r.id, r);
               }
-            }
-          });
+            });
 
-          allRecords = Array.from(map.values());
+            const cloudRecIds = new Set();
+            snapshot.forEach(docSnap => {
+              const data = docSnap.data();
+              if (data && data.id && !isDummyTestRecord(data)) {
+                deletedIdsSet.delete(data.id);
+                map.set(data.id, data);
+                cloudRecIds.add(data.id);
+              }
+            });
+
+            // 최초 1회 연결 시에만 기기에 먼저 입력되어 있던 미업로드 실제 내역을 클라우드로 업로드
+            allRecords.forEach(localR => {
+              if (!isDummyTestRecord(localR) && !isStaticDemoRecord(localR) && !deletedIdsSet.has(localR.id)) {
+                if (!cloudRecIds.has(localR.id)) {
+                  map.set(localR.id, localR);
+                  setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'cash_gifts', localR.id), localR, { merge: true }).catch(() => {});
+                }
+              }
+            });
+
+            allRecords = Array.from(map.values());
+          } else {
+            // 이후 실시간 추가·수정·삭제를 docChanges()로 즉시 동기화 (PC ↔ 모바일 ↔ 태블릿 0.3초 반영)
+            snapshot.docChanges().forEach(change => {
+              const data = change.doc.data();
+              const docId = data?.id || change.doc.id;
+              if (change.type === 'removed') {
+                markIdDeleted(docId);
+                allRecords = allRecords.filter(r => r.id !== docId);
+              } else if (data && docId && !isDummyTestRecord(data)) {
+                deletedIdsSet.delete(docId);
+                const idx = allRecords.findIndex(r => r.id === docId);
+                if (idx === -1) allRecords.unshift(data);
+                else allRecords[idx] = { ...allRecords[idx], ...data };
+              }
+            });
+          }
+
           consolidateWeddingsAndRecords();
           saveLocalBackup();
           if (activeWedding) {
             filterRecordsForActiveWedding();
           }
-        }, () => {
-          fallbackLocalMode();
+        }, (snapErr) => {
+          console.warn('Firestore records snapshot error:', snapErr);
+          const msg = snapErr?.code === 'permission-denied'
+            ? 'Firestore 접수내역 읽기 권한이 거부되었습니다. Firebase 콘솔에서 firestore.rules 규칙을 [게시(Publish)]해 주세요.'
+            : `Firestore 접수내역 연결 오류(${snapErr?.code || 'unknown'}). 보조 릴레이로 전환합니다.`;
+          fallbackLocalMode(msg);
+          startGlobalRealtimeStream();
         });
 
       } catch (err) {
-        fallbackLocalMode();
+        console.warn('Firebase init error:', err);
+        let detailMsg = `Firebase 연결 중 오류가 발생했습니다 (${err?.code || err?.message || '설정 확인 필요'}).`;
+        if (err?.code === 'auth/operation-not-allowed' || err?.code === 'auth/configuration-not-found') {
+          detailMsg = 'Firebase 콘솔 → Authentication → Sign-in method에서 [익명(Anonymous)] 로그인을 사용 설정(ON)해 주세요.';
+        } else if (err?.code === 'auth/invalid-api-key') {
+          detailMsg = 'Firebase apiKey가 올바르지 않습니다. firebaseConfig 값을 다시 확인해 주세요.';
+        }
+        fallbackLocalMode(detailMsg);
+        startGlobalRealtimeStream();
       }
     }
 
@@ -4865,6 +5199,7 @@
       }
       renderAdminWeddingsList();
       updateAdminSharePreview(adminSelectedWeddingId);
+      updateCloudDiagnosticUI();
       document.getElementById('adminCenterModal')?.classList.remove('hidden');
 
       // 관리자 센터 오픈 시 PC·모바일 최신 예식 목록 즉시 강제 동기화
@@ -5139,45 +5474,24 @@
       return Math.floor(100000 + Math.random() * 900000).toString();
     }
 
-    function toggleNewWeddingSeparateOption(isSeparate) {
-      const checkEl = document.getElementById('newWeddingSeparateCheck');
-      if (checkEl) checkEl.checked = !!isSeparate;
-
-      const singleSec = document.getElementById('singlePasswordSection');
-      const separateSec = document.getElementById('separatePasswordSection');
-      const singleInput = document.getElementById('newWeddingPassword');
+    function toggleNewWeddingSeparateOption() {
       const groomInput = document.getElementById('newWeddingGroomPassword');
       const brideInput = document.getElementById('newWeddingBridePassword');
-
-      if (isSeparate) {
-        singleSec?.classList.add('hidden');
-        separateSec?.classList.remove('hidden');
-        if (singleInput) singleInput.required = false;
-        if (groomInput) {
-          groomInput.required = true;
-          if (!groomInput.value.trim()) groomInput.value = generateUniqueSixDigitCode();
+      if (groomInput) {
+        groomInput.required = true;
+        if (!groomInput.value.trim()) groomInput.value = generateUniqueSixDigitCode();
+      }
+      if (brideInput) {
+        brideInput.required = true;
+        if (!brideInput.value.trim() || brideInput.value.trim() === groomInput?.value.trim()) {
+          brideInput.value = generateUniqueSixDigitCode(groomInput?.value.trim() || '');
         }
-        if (brideInput) {
-          brideInput.required = true;
-          if (!brideInput.value.trim() || brideInput.value.trim() === groomInput?.value.trim()) {
-            brideInput.value = generateUniqueSixDigitCode(groomInput?.value.trim() || '');
-          }
-        }
-      } else {
-        singleSec?.classList.remove('hidden');
-        separateSec?.classList.add('hidden');
-        if (singleInput) {
-          singleInput.required = true;
-          if (!singleInput.value.trim()) singleInput.value = generateUniqueSixDigitCode();
-        }
-        if (groomInput) groomInput.required = false;
-        if (brideInput) brideInput.required = false;
       }
     }
 
     function generateRandomPasscodeForNewWedding() {
-      const pwdInput = document.getElementById('newWeddingPassword');
-      if (pwdInput) pwdInput.value = generateUniqueSixDigitCode();
+      generateRandomSeparatePasscode('groom');
+      generateRandomSeparatePasscode('bride');
     }
 
     function generateRandomSeparatePasscode(side) {
@@ -5250,8 +5564,7 @@
       updateBrideMaskPreview('');
       updateVenueMaskPreview('');
 
-      toggleNewWeddingSeparateOption(false);
-      generateRandomPasscodeForNewWedding();
+      toggleNewWeddingSeparateOption();
 
       document.getElementById('newWeddingModal')?.classList.remove('hidden');
     }
@@ -5267,9 +5580,8 @@
       const rawGroom = document.getElementById('newWeddingGroom').value.trim();
       const rawBride = document.getElementById('newWeddingBride').value.trim();
       const venue = document.getElementById('newWeddingVenue').value.trim();
-      const isSeparateMode = !!document.getElementById('newWeddingSeparateCheck')?.checked;
+      const isSeparateMode = true;
 
-      const password = document.getElementById('newWeddingPassword')?.value.trim() || '';
       const groomPassword = document.getElementById('newWeddingGroomPassword')?.value.trim() || '';
       const bridePassword = document.getElementById('newWeddingBridePassword')?.value.trim() || '';
 
@@ -5278,28 +5590,17 @@
         return;
       }
 
-      if (isSeparateMode) {
-        if (!groomPassword || !bridePassword) {
-          showToast('신랑 전용 비밀번호와 신부 전용 비밀번호를 모두 입력해 주세요.', 'warning');
-          return;
-        }
-        if (groomPassword === bridePassword) {
-          showToast('상호 비공개를 위해 신랑 비밀번호와 신부 비밀번호를 서로 다르게 설정해 주세요.', 'warning');
-          return;
-        }
-        if (isPasswordAlreadyUsed(groomPassword) || isPasswordAlreadyUsed(bridePassword)) {
-          showToast('이미 다른 예식에서 사용 중인 비밀번호입니다. 다른 번호를 지정해 주세요.', 'warning');
-          return;
-        }
-      } else {
-        if (!password) {
-          showToast('예식 접속 비밀번호를 입력해 주세요.', 'warning');
-          return;
-        }
-        if (isPasswordAlreadyUsed(password)) {
-          showToast('이미 다른 예식에서 사용 중인 비밀번호입니다. 다른 번호를 지정해 주세요.', 'warning');
-          return;
-        }
+      if (!groomPassword || !bridePassword) {
+        showToast('신랑 전용 비밀번호와 신부 전용 비밀번호를 모두 입력해 주세요.', 'warning');
+        return;
+      }
+      if (groomPassword === bridePassword) {
+        showToast('상호 비공개를 위해 신랑 비밀번호와 신부 비밀번호를 서로 다르게 설정해 주세요.', 'warning');
+        return;
+      }
+      if (isPasswordAlreadyUsed(groomPassword) || isPasswordAlreadyUsed(bridePassword)) {
+        showToast('이미 다른 예식에서 사용 중인 비밀번호입니다. 다른 번호를 지정해 주세요.', 'warning');
+        return;
       }
 
       const newId = 'wed_' + date.replace(/-/g, '') + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).substr(2, 4);
@@ -5311,9 +5612,9 @@
         brideName: rawBride,
         venue,
         isSeparateMode,
-        password: isSeparateMode ? '' : password,
-        groomPassword: isSeparateMode ? groomPassword : '',
-        bridePassword: isSeparateMode ? bridePassword : '',
+        password: '',
+        groomPassword,
+        bridePassword,
         createdAt: Date.now()
       };
 
@@ -5327,8 +5628,7 @@
       closeAdminCenterModal();
       const maskedG = maskName(rawGroom);
       const maskedB = maskName(rawBride);
-      const modeNotice = isSeparateMode ? ' (신랑·신부 별도 비공개 모드)' : '';
-      showToast(`[${maskedG} ♥ ${maskedB}] 예식이 안전하게 개설되었습니다!${modeNotice}`, 'success');
+      showToast(`[${maskedG} ♥ ${maskedB}] 예식이 안전하게 개설되었습니다! (신랑·신부 단독 비공개 모드)`, 'success');
 
       isMasterAdminSession = true;
       localStorage.setItem(LOCAL_MASTER_ADMIN_KEY, 'true');
@@ -7797,6 +8097,9 @@
     window.generateRandomEditSeparatePasscode = generateRandomEditSeparatePasscode;
     window.handleEditWeddingSubmit = handleEditWeddingSubmit;
     window.forceManualCloudSync = forceManualCloudSync;
+    window.toggleFirebaseConfigBox = toggleFirebaseConfigBox;
+    window.saveCustomFirebaseConfigFromAdmin = saveCustomFirebaseConfigFromAdmin;
+    window.clearCustomFirebaseConfigFromAdmin = clearCustomFirebaseConfigFromAdmin;
 
     window.openCoupleWelcomeModal = openCoupleWelcomeModal;
     window.closeCoupleWelcomeModal = closeCoupleWelcomeModal;
