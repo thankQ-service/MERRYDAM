@@ -141,7 +141,7 @@
             <h1 class="wedding-title text-2xl sm:text-3xl font-bold tracking-tight text-[#3A2E25]">메리담</h1>
             <span class="px-2 py-0.5 text-[11px] font-extrabold bg-[#FAF0E2] text-amber-900 border border-amber-200 rounded-full">MerryDam</span>
           </div>
-          <p class="text-xs text-stone-500 font-medium mt-1">프리미엄 축의대 대행 전문 · 스마트 통합 접수 포털</p>
+          <p class="text-xs text-stone-500 font-medium mt-1">프리미엄 축의대 대행 전문 · 스마트 실시간 접수 포털</p>
         </div>
       </div>
 
@@ -452,41 +452,8 @@
             class="w-full px-3 py-2.5 bg-stone-50 border border-stone-200 rounded-xl text-xs sm:text-sm text-stone-800 focus:bg-white focus:border-[#C5A059] outline-none">
         </div>
 
-        <!-- 신랑·신부 따로 관리 선택 옵션 -->
-        <div class="p-3.5 rounded-2xl bg-stone-50 border-2 border-stone-200/90 hover:border-amber-300 transition-colors">
-          <label for="editWeddingSeparateCheck" class="flex items-start space-x-3 cursor-pointer select-none">
-            <input type="checkbox" id="editWeddingSeparateCheck" onchange="toggleEditWeddingSeparateOption(this.checked)"
-              class="mt-0.5 w-4 h-4 rounded border-stone-300 text-[#C5A059] focus:ring-[#C5A059] accent-[#C5A059] cursor-pointer flex-shrink-0">
-            <div class="flex-1">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span class="text-xs sm:text-sm font-extrabold text-stone-900">신랑 · 신부 따로 관리 (축의금 상호 비공개)</span>
-                <span class="px-1.5 py-0.5 text-[10px] font-bold bg-amber-100 text-amber-900 rounded border border-amber-200">관리방식 변경 가능</span>
-              </div>
-              <p class="text-[11px] text-stone-500 mt-1 leading-relaxed">
-                체크 해제 시 <strong>통합 관리(신랑·신부 모두 전체 내역 열람)</strong>로 작동하며, 체크 시 신랑·신부 각자 전용 비밀번호로 분리됩니다.
-              </p>
-            </div>
-          </label>
-        </div>
-
-        <!-- 통합 비밀번호 -->
-        <div id="editSinglePasswordSection" class="bg-amber-50/70 p-3.5 rounded-2xl border border-amber-200/80 space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-amber-900 flex items-center space-x-1.5">
-              <i class="fa-solid fa-key text-amber-700"></i>
-              <span>예식 접속 비밀번호 (통합) <span class="text-rose-500">*</span></span>
-            </label>
-            <button type="button" onclick="generateRandomPasscodeForEditWedding()"
-              class="btn-tactile text-[11px] font-bold px-2 py-0.5 rounded-lg bg-amber-200/80 hover:bg-amber-300 text-amber-900">
-              랜덤 6자리 생성
-            </button>
-          </div>
-          <input type="text" id="editWeddingPassword" maxlength="20" placeholder="비밀번호 지정"
-            class="w-full px-3 py-2 bg-white border-2 border-amber-300 rounded-xl text-sm font-extrabold text-stone-900 text-center tracking-widest outline-none font-mono">
-        </div>
-
-        <!-- 별도 관리 비밀번호 -->
-        <div id="editSeparatePasswordSection" class="hidden space-y-2.5">
+        <!-- 신랑·신부 전용 비밀번호 (모든 예식은 신랑·신부 따로 관리) -->
+        <div id="editSeparatePasswordSection" class="space-y-2.5">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div class="bg-blue-50/70 p-3.5 rounded-2xl border border-blue-200 space-y-2">
               <div class="flex items-center justify-between">
@@ -518,6 +485,9 @@
                 class="w-full px-3 py-2 bg-white border-2 border-rose-300 rounded-xl text-sm font-extrabold text-stone-900 text-center tracking-widest outline-none font-mono">
             </div>
           </div>
+          <p class="text-[11px] text-stone-600 bg-stone-100/90 px-3 py-2 rounded-xl border border-stone-200 leading-relaxed">
+            <i class="fa-solid fa-user-shield text-amber-700 mr-1"></i><strong>안내:</strong> 모든 예식은 <strong>신랑·신부 따로 관리</strong>로 운영됩니다. 저장해도 접수된 장부 내역은 그대로 유지되며, 신랑·신부는 각자 전용 비밀번호로 본인 측 내역만 열람합니다.
+          </p>
         </div>
 
         <div class="pt-2 flex justify-end space-x-2">
@@ -757,7 +727,7 @@
         </div>
       </div>
 
-      <!-- 관리자 전용: 신랑측 / 신부측 / 통합 접수 페이지 분리 전환 바 (입력 실수 원천 방지) -->
+      <!-- 관리자 전용: 신랑측 / 신부측 접수 페이지 분리 전환 바 (입력 실수 원천 방지) -->
       <div id="adminDeskModeBar" class="hidden bg-white p-3.5 sm:p-4 rounded-3xl border-2 border-[#E8D9C5] shadow-sm">
         <div class="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
           <div class="flex items-center justify-between md:justify-start space-x-2.5">
@@ -768,7 +738,7 @@
               <div>
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="text-xs sm:text-sm font-extrabold text-stone-900">관리자 접수 페이지 구분 선택</span>
-                  <span id="adminDeskCurrentBadge" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-100 text-amber-900 border border-amber-200">통합 접수 페이지</span>
+                  <span id="adminDeskCurrentBadge" class="px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-100 text-amber-900 border border-amber-200">신랑측 전용 접수 페이지</span>
                   <button type="button" onclick="openEditWeddingModal()" class="btn-tactile px-2 py-0.5 text-[11px] font-bold rounded-lg bg-stone-800 hover:bg-stone-700 text-amber-300 flex items-center space-x-1 shadow-2xs">
                     <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                     <span>예식정보 수정</span>
@@ -778,12 +748,12 @@
                     <span>엑셀 장부 업로드</span>
                   </button>
                 </div>
-                <p class="text-[11px] text-stone-500 mt-0.5">※ 아래 버튼은 <strong>현장 직원의 입력 실수 방지용(1번 구분 버튼 고정)</strong>입니다. <strong>[신랑측 전용 등록]</strong>으로 입력해도 통합관리 예식의 <strong>신랑·신부님께는 양측 내역이 모두 통합되어 보입니다.</strong></p>
+                <p class="text-[11px] text-stone-500 mt-0.5">※ 아래 버튼은 <strong>현장 직원의 입력 실수 방지용(1번 구분 버튼 고정)</strong>입니다. <strong>[신랑측 전용 등록]</strong>은 신랑측 장부에만, <strong>[신부측 전용 등록]</strong>은 신부측 장부에만 기록됩니다.</p>
               </div>
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-1.5 bg-stone-100 p-1.5 rounded-2xl border border-stone-200/80">
+          <div class="grid grid-cols-2 gap-1.5 bg-stone-100 p-1.5 rounded-2xl border border-stone-200/80">
             <button type="button" id="adminDeskBtn_groom" onclick="setAdminDeskSide('groom')"
               class="btn-tactile py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-stone-600 hover:text-stone-900">
               <i class="fa-solid fa-user-tie text-blue-600"></i>
@@ -793,11 +763,6 @@
               class="btn-tactile py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-stone-600 hover:text-stone-900">
               <i class="fa-solid fa-gem text-rose-500"></i>
               <span>신부측 전용 등록</span>
-            </button>
-            <button type="button" id="adminDeskBtn_all" onclick="setAdminDeskSide('all')"
-              class="btn-tactile py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center space-x-1.5 bg-white text-stone-900 shadow-xs">
-              <i class="fa-solid fa-layer-group text-amber-600"></i>
-              <span>통합 등록</span>
             </button>
           </div>
         </div>
@@ -809,14 +774,11 @@
         <div id="receptionFormCard" class="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-7 border border-[#EFE2D2] shadow-card transition-all">
 
           <!-- 관리자 전용: 신랑측 전용 / 신부측 전용 접수 페이지 상단 고정 알림 바 -->
-          <div id="adminDeskLockNotice" class="hidden mb-4 p-3 rounded-2xl border flex items-center justify-between">
+          <div id="adminDeskLockNotice" class="hidden mb-4 p-3 rounded-2xl border flex items-center">
             <div class="flex items-center space-x-2 text-xs sm:text-sm font-extrabold">
               <i id="adminDeskLockIcon" class="fa-solid fa-lock"></i>
               <span id="adminDeskLockText">현재 [신랑측 전용 접수 페이지]입니다. 모든 입력이 신랑측으로 안전하게 자동 등록됩니다.</span>
             </div>
-            <button type="button" onclick="setAdminDeskSide('all')" class="text-[11px] font-bold underline opacity-80 hover:opacity-100 whitespace-nowrap ml-2">
-              통합 모드로 전환
-            </button>
           </div>
           
           <!-- Top Row: Envelope Number & Quick Info -->
@@ -1116,30 +1078,8 @@
               </div>
             </div>
 
-            <!-- 통합 관리 시: 신랑측 / 신부측 누적 비교 바 -->
-            <div id="summaryCombinedSideBox" class="bg-white p-3.5 rounded-2xl border border-stone-200/80 shadow-xs space-y-2">
-              <div class="flex justify-between items-center text-xs">
-                <span class="flex items-center space-x-1.5 font-bold text-wedding-groom">
-                  <span class="w-2.5 h-2.5 rounded-full bg-wedding-groom inline-block"></span>
-                  <span>신랑측 누적</span>
-                </span>
-                <span id="summaryGroomAmount" class="font-extrabold text-stone-800">0원</span>
-              </div>
-              <div class="w-full bg-stone-100 h-2 rounded-full overflow-hidden flex">
-                <div id="ratioGroomBar" class="bg-wedding-groom h-full transition-all duration-500" style="width: 50%;"></div>
-                <div id="ratioBrideBar" class="bg-wedding-bride h-full transition-all duration-500" style="width: 50%;"></div>
-              </div>
-              <div class="flex justify-between items-center text-xs">
-                <span class="flex items-center space-x-1.5 font-bold text-wedding-bride">
-                  <span class="w-2.5 h-2.5 rounded-full bg-wedding-bride inline-block"></span>
-                  <span>신부측 누적</span>
-                </span>
-                <span id="summaryBrideAmount" class="font-extrabold text-stone-800">0원</span>
-              </div>
-            </div>
-
-            <!-- 신랑·신부 따로 관리 모드 접속 시: 본인 측 단독 누적 금액 박스 (상대측 비공개) -->
-            <div id="summarySingleSideBox" class="hidden bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs flex items-center justify-between">
+            <!-- 접수대에서 현재 등록 중인 측의 누적 축의금 (상대측 비공개) -->
+            <div id="summarySingleSideBox" class="bg-white p-4 rounded-2xl border border-stone-200/80 shadow-xs flex items-center justify-between">
               <div class="flex items-center space-x-2">
                 <span id="summarySingleDot" class="w-3 h-3 rounded-full bg-wedding-groom inline-block"></span>
                 <span id="summarySingleLabel" class="text-xs sm:text-sm font-extrabold text-stone-800">신랑측 누적 축의금</span>
@@ -1383,34 +1323,10 @@
 
       </div>
 
-      <!-- Charts: Doughnut & Distribution Bar -->
+      <!-- Charts: Amount Distribution Bar -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        <div id="statsLeftChartCard" class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-3xl border border-[#EFE2D2] shadow-card flex flex-col">
-          <div class="flex items-center justify-between mb-4">
-            <h3 class="font-bold text-base text-stone-800">신랑측 vs 신부측 비율</h3>
-            <span class="text-xs text-stone-400">금액 기준</span>
-          </div>
-          <div class="relative flex-grow flex items-center justify-center min-h-[260px]">
-            <canvas id="sideRatioChart"></canvas>
-          </div>
-          <div class="mt-4 pt-3 border-t border-stone-100 grid grid-cols-3 text-center text-xs">
-            <div>
-              <span class="text-stone-400">신랑측</span>
-              <div id="statRatioGroom" class="font-bold text-wedding-groom mt-0.5">0%</div>
-            </div>
-            <div>
-              <span class="text-stone-400">신부측</span>
-              <div id="statRatioBride" class="font-bold text-wedding-bride mt-0.5">0%</div>
-            </div>
-            <div>
-              <span class="text-stone-400">미구분</span>
-              <div id="statRatioNeutral" class="font-bold text-stone-600 mt-0.5">0%</div>
-            </div>
-          </div>
-        </div>
-
-        <div id="statsRightChartCard" class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-3xl border border-[#EFE2D2] shadow-card flex flex-col">
+        <div id="statsRightChartCard" class="lg:col-span-12 bg-white p-5 sm:p-6 rounded-3xl border border-[#EFE2D2] shadow-card flex flex-col">
           <div class="flex items-center justify-between mb-4">
             <h3 id="statsRightChartTitle" class="font-bold text-base text-stone-800">금액대별 축의 분포 (건수)</h3>
             <span class="text-xs text-stone-400">단위: 건</span>
@@ -2012,7 +1928,7 @@
         <div class="p-3 rounded-2xl bg-stone-900 text-white text-xs flex items-center justify-between gap-2">
           <div class="flex items-center space-x-2">
             <i class="fa-solid fa-circle-check text-amber-400"></i>
-            <span>입장할 예식의 <strong>[신랑 접수대] · [신부 접수대] · [통합 입장]</strong>을 선택하세요.</span>
+            <span>입장할 예식의 <strong>[신랑 접수대]</strong> 또는 <strong>[신부 접수대]</strong>를 선택하세요.</span>
           </div>
           <button type="button" onclick="logoutMasterAdminToGate()" class="px-2.5 py-1 rounded-lg bg-stone-700 hover:bg-stone-600 text-stone-200 text-[11px] font-bold whitespace-nowrap">
             관리자 잠금
@@ -2434,11 +2350,10 @@
     let pendingAuthCallback = null;
     let isMasterAdminSession = localStorage.getItem(LOCAL_MASTER_ADMIN_KEY) === 'true'; // 총괄 관리자 인증 영구 유지
     let currentUserRole = isMasterAdminSession ? 'admin' : 'guest';    // 'admin' | 'couple' | 'couple_groom' | 'couple_bride' | 'guest'
-    let adminDeskSide = 'all';        // 관리자 접수대 페이지 구분 ('all' | 'groom' | 'bride')
+    let adminDeskSide = 'groom';      // 관리자 접수대 페이지 구분 ('groom' | 'bride') — 통합 접수대는 없음
     let adminSelectedWeddingId = null;
     let adminShareSide = 'groom';     // 별도 관리 예식 선택 시 공유 문구 탭 ('groom' | 'bride')
 
-    let sideRatioChartInstance = null;
     let amountDistChartInstance = null;
     let cachedVirtualTestRecords = null;
     let isVirtualTestDeleted = localStorage.getItem(LOCAL_DELETED_VIRTUAL_KEY) === 'true';
@@ -2460,7 +2375,7 @@
     }
 
     function getRestrictedSide() {
-      // 통합 관리 예식(!activeWedding.isSeparateMode)인 경우에는 어떠한 경우에도 신랑/신부 열람 제한을 두지 않고 양측 모두 표시
+      // 기존 통합 방식(!activeWedding.isSeparateMode) 예식은 예전 비밀번호로 양측 열람 호환 유지
       if (activeWedding && !activeWedding.isSeparateMode) {
         return null;
       }
@@ -4949,11 +4864,11 @@
         // 신랑·신부 비밀번호로 로그인 시 이전 관리자 세션이 남아있더라도 즉시 해제하여 다른 예식 목록 노출 원천 차단
         isMasterAdminSession = false;
         try { localStorage.removeItem(LOCAL_MASTER_ADMIN_KEY); } catch (err) {}
-        adminDeskSide = 'all';
+        adminDeskSide = 'groom';
         sessionStorage.removeItem('merrydam_admin_desk_side');
         document.getElementById('adminCenterModal')?.classList.add('hidden');
 
-        // 통합관리(!matchedWedding.isSeparateMode) 예식인 경우 무조건 'couple'(전체 통합 열람) 권한과 전체 필터('all')로 설정
+        // 기존 통합 방식(!matchedWedding.isSeparateMode) 예식은 예전 비밀번호로 양측 열람('couple') 호환 유지
         if (!matchedWedding.isSeparateMode) {
           matchedRole = 'couple';
           currentFilter = 'all';
@@ -5054,7 +4969,7 @@
 
       activeWedding = null;
       records = [];
-      adminDeskSide = 'all';
+      adminDeskSide = 'groom';
       sessionStorage.removeItem('merrydam_active_wedding_id');
       sessionStorage.removeItem('merrydam_admin_desk_side');
 
@@ -5089,18 +5004,16 @@
     }
 
     // ==============================================================
-    // 관리자 전용: 신랑측 전용 / 신부측 전용 / 통합 접수 페이지 전환 함수
+    // 관리자 전용: 신랑측 전용 / 신부측 전용 접수 페이지 전환 함수
     // ==============================================================
     function setAdminDeskSide(sideMode) {
       if (currentUserRole !== 'admin') return;
-      adminDeskSide = (sideMode === 'groom' || sideMode === 'bride') ? sideMode : 'all';
+      adminDeskSide = (sideMode === 'bride') ? 'bride' : 'groom';
       sessionStorage.setItem('merrydam_admin_desk_side', adminDeskSide);
 
       applyAdminDeskModeUI();
 
-      if (adminDeskSide === 'groom') {
-        selectSide('groom');
-      } else if (adminDeskSide === 'bride') {
+      if (adminDeskSide === 'bride') {
         selectSide('bride');
       } else {
         selectSide('groom');
@@ -5122,7 +5035,6 @@
 
       const btnGroom = document.getElementById('adminDeskBtn_groom');
       const btnBride = document.getElementById('adminDeskBtn_bride');
-      const btnAll = document.getElementById('adminDeskBtn_all');
 
       const sideBtnsGrid = document.getElementById('sideBtnsGrid');
       const sideBtnGroom = document.getElementById('sideBtnGroom');
@@ -5141,44 +5053,27 @@
 
       bar?.classList.remove('hidden');
 
+      // 통합 접수 페이지는 없습니다 — 관리자는 항상 신랑측 또는 신부측 접수대 중 한 곳에서 입력합니다.
+      if (adminDeskSide !== 'bride') adminDeskSide = 'groom';
+
       const inactiveClass = 'btn-tactile py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 text-stone-600 hover:text-stone-900';
       if (btnGroom) btnGroom.className = inactiveClass;
       if (btnBride) btnBride.className = inactiveClass;
-      if (btnAll) btnAll.className = inactiveClass;
 
       const groomName = maskName(activeWedding?.groomName);
       const brideName = maskName(activeWedding?.brideName);
 
-      if (adminDeskSide === 'groom') {
-        if (btnGroom) btnGroom.className = 'btn-tactile py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-xs';
-        if (currentBadge) {
-          currentBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-blue-600 text-white';
-          currentBadge.innerText = `신랑 ${groomName}측 전용 접수 페이지`;
-        }
-        if (lockNotice) {
-          lockNotice.className = 'mb-4 p-3.5 rounded-2xl border-2 border-blue-300 bg-blue-50/90 text-blue-900 flex items-center justify-between';
-        }
-        if (lockIcon) lockIcon.className = 'fa-solid fa-user-tie text-blue-700';
-        if (lockText) lockText.innerText = `[신랑 ${groomName}측 전용 입력 모드] — 입력 실수 방지를 위해 '신랑측' 버튼만 고정된 상태입니다. (신랑·신부님 열람 시에는 양측 내역이 모두 정상 표시됩니다)`;
-        if (formCard) {
-          formCard.className = 'lg:col-span-8 bg-white rounded-3xl p-5 sm:p-7 border-2 border-blue-400 shadow-card transition-all ring-4 ring-blue-50';
-        }
-        if (sideBtnsGrid) sideBtnsGrid.className = 'grid grid-cols-1 gap-2.5';
-        sideBtnGroom?.classList.remove('hidden');
-        sideBtnBride?.classList.add('hidden');
-        sideBtnNeutral?.classList.add('hidden');
-
-      } else if (adminDeskSide === 'bride') {
+      if (adminDeskSide === 'bride') {
         if (btnBride) btnBride.className = 'btn-tactile py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center space-x-1.5 bg-rose-600 text-white shadow-xs';
         if (currentBadge) {
           currentBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-rose-600 text-white';
           currentBadge.innerText = `신부 ${brideName}측 전용 접수 페이지`;
         }
         if (lockNotice) {
-          lockNotice.className = 'mb-4 p-3.5 rounded-2xl border-2 border-rose-300 bg-rose-50/90 text-rose-900 flex items-center justify-between';
+          lockNotice.className = 'mb-4 p-3.5 rounded-2xl border-2 border-rose-300 bg-rose-50/90 text-rose-900 flex items-center';
         }
         if (lockIcon) lockIcon.className = 'fa-solid fa-gem text-rose-600';
-        if (lockText) lockText.innerText = `[신부 ${brideName}측 전용 입력 모드] — 입력 실수 방지를 위해 '신부측' 버튼만 고정된 상태입니다. (신랑·신부님 열람 시에는 양측 내역이 모두 정상 표시됩니다)`;
+        if (lockText) lockText.innerText = `[신부 ${brideName}측 전용 입력 모드] — 입력 실수 방지를 위해 '신부측' 버튼만 고정된 상태입니다. 모든 입력이 신부측 장부에만 기록됩니다.`;
         if (formCard) {
           formCard.className = 'lg:col-span-8 bg-white rounded-3xl p-5 sm:p-7 border-2 border-rose-400 shadow-card transition-all ring-4 ring-rose-50';
         }
@@ -5188,24 +5083,28 @@
         sideBtnNeutral?.classList.add('hidden');
 
       } else {
-        if (btnAll) btnAll.className = 'btn-tactile py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center space-x-1.5 bg-white text-stone-900 shadow-xs';
+        if (btnGroom) btnGroom.className = 'btn-tactile py-2 px-3 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center space-x-1.5 bg-blue-600 text-white shadow-xs';
         if (currentBadge) {
-          currentBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-amber-100 text-amber-900 border border-amber-200';
-          currentBadge.innerText = '통합 접수 페이지';
+          currentBadge.className = 'px-2 py-0.5 text-[10px] font-extrabold rounded-full bg-blue-600 text-white';
+          currentBadge.innerText = `신랑 ${groomName}측 전용 접수 페이지`;
         }
-        lockNotice?.classList.add('hidden');
+        if (lockNotice) {
+          lockNotice.className = 'mb-4 p-3.5 rounded-2xl border-2 border-blue-300 bg-blue-50/90 text-blue-900 flex items-center';
+        }
+        if (lockIcon) lockIcon.className = 'fa-solid fa-user-tie text-blue-700';
+        if (lockText) lockText.innerText = `[신랑 ${groomName}측 전용 입력 모드] — 입력 실수 방지를 위해 '신랑측' 버튼만 고정된 상태입니다. 모든 입력이 신랑측 장부에만 기록됩니다.`;
         if (formCard) {
-          formCard.className = 'lg:col-span-8 bg-white rounded-3xl p-5 sm:p-7 border border-[#EFE2D2] shadow-card transition-all';
+          formCard.className = 'lg:col-span-8 bg-white rounded-3xl p-5 sm:p-7 border-2 border-blue-400 shadow-card transition-all ring-4 ring-blue-50';
         }
-        if (sideBtnsGrid) sideBtnsGrid.className = 'grid grid-cols-3 gap-2.5 sm:gap-4';
+        if (sideBtnsGrid) sideBtnsGrid.className = 'grid grid-cols-1 gap-2.5';
         sideBtnGroom?.classList.remove('hidden');
-        sideBtnBride?.classList.remove('hidden');
-        sideBtnNeutral?.classList.remove('hidden');
+        sideBtnBride?.classList.add('hidden');
+        sideBtnNeutral?.classList.add('hidden');
       }
     }
 
     // ==============================================================
-    // 예식 입장 및 역할별 UI(통합 / 신랑 단독 / 신부 단독 / 관리자) 제어
+    // 예식 입장 및 역할별 UI(신랑 단독 / 신부 단독 / 관리자) 제어
     // ==============================================================
     function enterWedding(wedding) {
       if (!wedding) return;
@@ -5231,7 +5130,7 @@
         headerText = `${dateDisplay} ${wedding.time} | 신부 ${brideMasked}측 전용 비공개 장부${venueStr}`;
         footerText = `신부 ${brideMasked}측 전용 장부 열람 중`;
       } else if (currentUserRole === 'admin' && wedding.isSeparateMode) {
-        headerText = `${dateDisplay} ${wedding.time} | 신랑 ${groomMasked} ♥ 신부 ${brideMasked} (별도관리·통합접수)${venueStr}`;
+        headerText = `${dateDisplay} ${wedding.time} | 신랑 ${groomMasked} ♥ 신부 ${brideMasked} (신랑·신부 따로 관리)${venueStr}`;
       }
 
       const badge = document.getElementById('headerWeddingBadge');
@@ -5304,7 +5203,6 @@
       const filterBrideBtn = document.getElementById('filterBtn_bride');
       const filterNeutralBtn = document.getElementById('filterBtn_neutral');
 
-      const summaryCombinedBox = document.getElementById('summaryCombinedSideBox');
       const summarySingleBox = document.getElementById('summarySingleSideBox');
       const summaryCardTitle = document.getElementById('summaryCardTitleText');
       const summaryCountLabel = document.getElementById('summaryCountLabelText');
@@ -5316,7 +5214,6 @@
       const kpiCardSingleAvg = document.getElementById('kpiCardSingleAvg');
       const kpiTicketsLabel = document.getElementById('kpiTicketsLabel');
 
-      const statsLeftChartCard = document.getElementById('statsLeftChartCard');
       const statsRightChartCard = document.getElementById('statsRightChartCard');
       const statsRightChartTitle = document.getElementById('statsRightChartTitle');
 
@@ -5426,7 +5323,6 @@
         sideBtnBride?.classList.add('hidden');
         sideBtnNeutral?.classList.add('hidden');
 
-        summaryCombinedBox?.classList.add('hidden');
         summarySingleBox?.classList.remove('hidden');
         if (summaryCardTitle) summaryCardTitle.innerText = '신랑측 전용 축의 요약';
         if (summaryCountLabel) summaryCountLabel.innerText = '신랑측 접수 인원';
@@ -5444,7 +5340,6 @@
         kpiCardSingleAvg?.classList.remove('hidden');
         if (kpiTicketsLabel) kpiTicketsLabel.innerText = '신랑측 배부 식권';
 
-        statsLeftChartCard?.classList.add('hidden');
         if (statsRightChartCard) statsRightChartCard.className = 'lg:col-span-12 bg-white p-5 sm:p-6 rounded-3xl border border-[#EFE2D2] shadow-card flex flex-col';
         if (statsRightChartTitle) statsRightChartTitle.innerText = '신랑측 금액대별 축의 분포 (건수)';
 
@@ -5480,7 +5375,6 @@
         sideBtnBride?.classList.remove('hidden');
         sideBtnNeutral?.classList.add('hidden');
 
-        summaryCombinedBox?.classList.add('hidden');
         summarySingleBox?.classList.remove('hidden');
         if (summaryCardTitle) summaryCardTitle.innerText = '신부측 전용 축의 요약';
         if (summaryCountLabel) summaryCountLabel.innerText = '신부측 접수 인원';
@@ -5498,7 +5392,6 @@
         kpiCardSingleAvg?.classList.remove('hidden');
         if (kpiTicketsLabel) kpiTicketsLabel.innerText = '신부측 배부 식권';
 
-        statsLeftChartCard?.classList.add('hidden');
         if (statsRightChartCard) statsRightChartCard.className = 'lg:col-span-12 bg-white p-5 sm:p-6 rounded-3xl border border-[#EFE2D2] shadow-card flex flex-col';
         if (statsRightChartTitle) statsRightChartTitle.innerText = '신부측 금액대별 축의 분포 (건수)';
 
@@ -5534,8 +5427,7 @@
         sideBtnBride?.classList.remove('hidden');
         sideBtnNeutral?.classList.remove('hidden');
 
-        summaryCombinedBox?.classList.remove('hidden');
-        summarySingleBox?.classList.add('hidden');
+        summarySingleBox?.classList.remove('hidden');
         if (summaryCardTitle) summaryCardTitle.innerText = '현재 예식 축의 현황';
         if (summaryCountLabel) summaryCountLabel.innerText = '총 접수 인원';
         if (homeSyncDesc) homeSyncDesc.innerText = '현재 예식의 데이터만 분리 저장되며, 엑셀 다운로드는 안전하게 제공됩니다.';
@@ -5552,8 +5444,7 @@
         kpiCardSingleAvg?.classList.add('hidden');
         if (kpiTicketsLabel) kpiTicketsLabel.innerText = '총 배부 식권';
 
-        statsLeftChartCard?.classList.remove('hidden');
-        if (statsRightChartCard) statsRightChartCard.className = 'lg:col-span-7 bg-white p-5 sm:p-6 rounded-3xl border border-[#EFE2D2] shadow-card flex flex-col';
+        if (statsRightChartCard) statsRightChartCard.className = 'lg:col-span-12 bg-white p-5 sm:p-6 rounded-3xl border border-[#EFE2D2] shadow-card flex flex-col';
         if (statsRightChartTitle) statsRightChartTitle.innerText = '금액대별 축의 분포 (건수)';
       }
     }
@@ -5570,7 +5461,7 @@
             sessionStorage.removeItem('merrydam_user_role');
             return;
           }
-          // 통합 관리 예식인데 예전 세션에 couple_groom / couple_bride가 남아있다면 즉시 통합('couple')으로 보정
+          // 기존 통합 방식 예식인데 예전 세션에 couple_groom / couple_bride가 남아있다면 즉시 양측 열람('couple')으로 보정
           if (!found.isSeparateMode && (savedRole === 'couple_groom' || savedRole === 'couple_bride')) {
             currentUserRole = 'couple';
             sessionStorage.setItem('merrydam_user_role', 'couple');
@@ -5580,11 +5471,11 @@
           if (currentUserRole === 'admin') {
             isMasterAdminSession = true;
             localStorage.setItem(LOCAL_MASTER_ADMIN_KEY, 'true');
-            adminDeskSide = (savedDeskSide === 'groom' || savedDeskSide === 'bride') ? savedDeskSide : 'all';
+            adminDeskSide = (savedDeskSide === 'bride') ? 'bride' : 'groom';
           } else {
             // 신랑·신부 세션 복원 시 관리자 플래그가 섞이지 않도록 격리
             isMasterAdminSession = false;
-            adminDeskSide = 'all';
+            adminDeskSide = 'groom';
           }
           enterWedding(found);
         } else {
@@ -5685,7 +5576,7 @@
         return;
       }
       const targetId = adminSelectedWeddingId || weddings[0].id;
-      enterWeddingFromAdmin(targetId, 'all');
+      enterWeddingFromAdmin(targetId, 'groom');
     }
 
     function logoutMasterAdminToGate() {
@@ -5694,7 +5585,7 @@
       currentUserRole = 'guest';
       activeWedding = null;
       records = [];
-      adminDeskSide = 'all';
+      adminDeskSide = 'groom';
       sessionStorage.removeItem('merrydam_active_wedding_id');
       sessionStorage.removeItem('merrydam_user_role');
       sessionStorage.removeItem('merrydam_admin_desk_side');
@@ -5706,13 +5597,13 @@
       showToast('관리자 모드가 잠금 처리되어 초기 화면으로 이동했습니다.', 'info');
     }
 
-    function enterWeddingFromAdmin(wId, deskMode = 'all') {
+    function enterWeddingFromAdmin(wId, deskMode = 'groom') {
       const target = weddings.find(w => w.id === wId);
       if (!target) return;
       isMasterAdminSession = true;
       localStorage.setItem(LOCAL_MASTER_ADMIN_KEY, 'true');
       currentUserRole = 'admin';
-      adminDeskSide = (deskMode === 'groom' || deskMode === 'bride') ? deskMode : 'all';
+      adminDeskSide = (deskMode === 'bride') ? 'bride' : 'groom';
       sessionStorage.setItem('merrydam_user_role', 'admin');
       sessionStorage.setItem('merrydam_admin_desk_side', adminDeskSide);
       document.getElementById('adminCenterModal')?.classList.add('hidden');
@@ -5721,12 +5612,10 @@
 
       const maskedG = maskName(target.groomName);
       const maskedB = maskName(target.brideName);
-      if (adminDeskSide === 'groom') {
-        showToast(`[신랑 ${maskedG}측 전용 접수대] 모드로 입장했습니다.`, 'success');
-      } else if (adminDeskSide === 'bride') {
+      if (adminDeskSide === 'bride') {
         showToast(`[신부 ${maskedB}측 전용 접수대] 모드로 입장했습니다.`, 'success');
       } else {
-        showToast(`[${maskedG} ♥ ${maskedB}] 통합 접수대로 입장했습니다.`, 'success');
+        showToast(`[신랑 ${maskedG}측 전용 접수대] 모드로 입장했습니다.`, 'success');
       }
     }
 
@@ -5818,7 +5707,7 @@
                <span class="text-stone-300">|</span>
                <span>신부 비번: <strong class="text-rose-700 font-extrabold">${escapeHtml(w.bridePassword)}</strong></span>
              </div>`
-          : `<div class="text-stone-500 font-mono text-[11px] mt-0.5">신랑·신부 접속 비밀번호: <strong class="text-amber-900 font-bold">${escapeHtml(w.password)}</strong></div>`;
+          : `<div class="text-stone-500 font-mono text-[11px] mt-0.5">기존 통합 비밀번호: <strong class="text-amber-900 font-bold">${w.password ? escapeHtml(w.password) : '설정 안 됨'}</strong> · 수정 시 신랑·신부 따로 관리로 전환됩니다</div>`;
 
         return `
           <div onclick="selectWeddingForShare('${w.id}')" class="${cardStyle} flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs group">
@@ -5837,9 +5726,6 @@
               </button>
               <button type="button" onclick="event.stopPropagation(); enterWeddingFromAdmin('${w.id}', 'bride')" class="px-2.5 py-1.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-lg text-[11px] transition-colors shadow-xs" title="신부측 전용 등록 페이지로 입장 (입력 실수 방지)">
                 신부 접수대
-              </button>
-              <button type="button" onclick="event.stopPropagation(); enterWeddingFromAdmin('${w.id}', 'all')" class="px-2 py-1.5 bg-stone-200 hover:bg-stone-300 text-stone-800 font-bold rounded-lg text-[11px] transition-colors" title="신랑·신부 통합 접수대로 입장">
-                통합 입장
               </button>
               <button type="button" onclick="event.stopPropagation(); openEditWeddingModal('${w.id}')" class="px-2 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold rounded-lg text-[11px] transition-colors border border-amber-300" title="예식 정보 수정">
                 수정
@@ -5921,10 +5807,10 @@
       if (isMasterAdminPassword(clean)) return true;
       return weddings.some(w => {
         if (excludeWeddingId && w.id === excludeWeddingId) return false;
-        if (w.isSeparateMode) {
-          return String(w.groomPassword || '').trim() === clean || String(w.bridePassword || '').trim() === clean;
-        }
-        return String(w.password || '').trim() === clean;
+        const codes = [w.groomPassword, w.bridePassword, w.password]
+          .map(v => String(v || '').trim())
+          .filter(Boolean);
+        return codes.includes(clean);
       });
     }
 
@@ -6097,9 +5983,9 @@
       isMasterAdminSession = true;
       localStorage.setItem(LOCAL_MASTER_ADMIN_KEY, 'true');
       currentUserRole = 'admin';
-      adminDeskSide = 'all';
+      adminDeskSide = 'groom';
       sessionStorage.setItem('merrydam_user_role', 'admin');
-      sessionStorage.setItem('merrydam_admin_desk_side', 'all');
+      sessionStorage.setItem('merrydam_admin_desk_side', 'groom');
       enterWedding(newWeddingObj);
 
       await writeCloudDoc('weddings', newId, newWeddingObj);
@@ -6124,49 +6010,30 @@
       });
     }
 
-    function toggleEditWeddingSeparateOption(isSeparate) {
-      const checkEl = document.getElementById('editWeddingSeparateCheck');
-      if (checkEl) checkEl.checked = !!isSeparate;
-
-      const editId = document.getElementById('editWeddingId')?.value || null;
-      const singleSec = document.getElementById('editSinglePasswordSection');
-      const separateSec = document.getElementById('editSeparatePasswordSection');
-      const singleInput = document.getElementById('editWeddingPassword');
+    // 모든 예식은 신랑·신부 따로 관리 — 통합 관리 선택지는 더 이상 사용하지 않습니다.
+    function prepareEditSeparatePasswords() {
       const groomInput = document.getElementById('editWeddingGroomPassword');
       const brideInput = document.getElementById('editWeddingBridePassword');
 
-      if (isSeparate) {
-        singleSec?.classList.add('hidden');
-        separateSec?.classList.remove('hidden');
-        if (singleInput) singleInput.required = false;
-        if (groomInput) {
-          groomInput.required = true;
-          if (!groomInput.value.trim()) groomInput.value = generateUniqueSixDigitCode('');
+      if (groomInput) {
+        groomInput.required = true;
+        if (!groomInput.value.trim()) groomInput.value = generateUniqueSixDigitCode('');
+      }
+      if (brideInput) {
+        brideInput.required = true;
+        if (!brideInput.value.trim() || brideInput.value.trim() === groomInput?.value.trim()) {
+          brideInput.value = generateUniqueSixDigitCode(groomInput?.value.trim() || '');
         }
-        if (brideInput) {
-          brideInput.required = true;
-          if (!brideInput.value.trim() || brideInput.value.trim() === groomInput?.value.trim()) {
-            brideInput.value = generateUniqueSixDigitCode(groomInput?.value.trim() || '');
-          }
-        }
-      } else {
-        singleSec?.classList.remove('hidden');
-        separateSec?.classList.add('hidden');
-        if (singleInput) {
-          singleInput.required = true;
-          if (!singleInput.value.trim()) {
-            const existingW = weddings.find(w => w.id === editId);
-            singleInput.value = existingW?.password || existingW?.groomPassword || generateUniqueSixDigitCode();
-          }
-        }
-        if (groomInput) groomInput.required = false;
-        if (brideInput) brideInput.required = false;
       }
     }
 
+    function toggleEditWeddingSeparateOption() {
+      prepareEditSeparatePasswords();
+    }
+
     function generateRandomPasscodeForEditWedding() {
-      const pwdInput = document.getElementById('editWeddingPassword');
-      if (pwdInput) pwdInput.value = generateUniqueSixDigitCode();
+      generateRandomEditSeparatePasscode('groom');
+      generateRandomEditSeparatePasscode('bride');
     }
 
     function generateRandomEditSeparatePasscode(side) {
@@ -6202,14 +6069,14 @@
       document.getElementById('editWeddingBride').value = target.brideName || '';
       document.getElementById('editWeddingVenue').value = target.venue || '';
 
-      const singleInput = document.getElementById('editWeddingPassword');
       const groomInput = document.getElementById('editWeddingGroomPassword');
       const brideInput = document.getElementById('editWeddingBridePassword');
-      if (singleInput) singleInput.value = target.password || '';
-      if (groomInput) groomInput.value = target.groomPassword || '';
+      // 기존 통합 비밀번호만 있던 예식도 신랑·신부 따로 관리로 자연스럽게 이어지도록 값을 준비합니다.
+      const legacyPassword = String(target.password || '').trim();
+      if (groomInput) groomInput.value = target.groomPassword || legacyPassword;
       if (brideInput) brideInput.value = target.bridePassword || '';
 
-      toggleEditWeddingSeparateOption(!!target.isSeparateMode);
+      prepareEditSeparatePasswords();
       document.getElementById('editWeddingModal')?.classList.remove('hidden');
     }
 
@@ -6230,9 +6097,7 @@
       const groomName = document.getElementById('editWeddingGroom').value.trim();
       const brideName = document.getElementById('editWeddingBride').value.trim();
       const venue = document.getElementById('editWeddingVenue').value.trim();
-      const isSeparateMode = !!document.getElementById('editWeddingSeparateCheck')?.checked;
-
-      const password = document.getElementById('editWeddingPassword')?.value.trim() || '';
+      const isSeparateMode = true;
       const groomPassword = document.getElementById('editWeddingGroomPassword')?.value.trim() || '';
       const bridePassword = document.getElementById('editWeddingBridePassword')?.value.trim() || '';
 
@@ -6241,28 +6106,17 @@
         return;
       }
 
-      if (isSeparateMode) {
-        if (!groomPassword || !bridePassword) {
-          showToast('신랑 전용 비밀번호와 신부 전용 비밀번호를 모두 입력해 주세요.', 'warning');
-          return;
-        }
-        if (groomPassword === bridePassword) {
-          showToast('신랑 비밀번호와 신부 비밀번호를 서로 다르게 설정해 주세요.', 'warning');
-          return;
-        }
-        if (isPasswordAlreadyUsed(groomPassword, wId) || isPasswordAlreadyUsed(bridePassword, wId)) {
-          showToast('이미 다른 예식에서 사용 중인 비밀번호입니다. 다른 번호를 지정해 주세요.', 'warning');
-          return;
-        }
-      } else {
-        if (!password) {
-          showToast('예식 접속 비밀번호를 입력해 주세요.', 'warning');
-          return;
-        }
-        if (isPasswordAlreadyUsed(password, wId)) {
-          showToast('이미 다른 예식에서 사용 중인 비밀번호입니다. 다른 번호를 지정해 주세요.', 'warning');
-          return;
-        }
+      if (!groomPassword || !bridePassword) {
+        showToast('신랑 전용 비밀번호와 신부 전용 비밀번호를 모두 입력해 주세요.', 'warning');
+        return;
+      }
+      if (groomPassword === bridePassword) {
+        showToast('신랑 비밀번호와 신부 비밀번호를 서로 다르게 설정해 주세요.', 'warning');
+        return;
+      }
+      if (isPasswordAlreadyUsed(groomPassword, wId) || isPasswordAlreadyUsed(bridePassword, wId)) {
+        showToast('이미 다른 예식에서 사용 중인 비밀번호입니다. 다른 번호를 지정해 주세요.', 'warning');
+        return;
       }
 
       const updatedWedding = {
@@ -6273,9 +6127,8 @@
         brideName,
         venue,
         isSeparateMode,
-        password: isSeparateMode ? '' : password,
-        groomPassword: isSeparateMode ? groomPassword : '',
-        bridePassword: isSeparateMode ? bridePassword : '',
+        groomPassword,
+        bridePassword,
         updatedAt: Date.now()
       };
 
@@ -6669,17 +6522,6 @@
       setTxt('summaryTotalCount', totalCount.toLocaleString());
       setTxt('summaryTotalTickets', totalTickets.toLocaleString());
       setTxt('summaryTicketsDetail', `성인 ${totalAdultTickets}장 · 어린이 ${totalChildTickets}장`);
-      setTxt('summaryGroomAmount', `${groomAmount.toLocaleString()}원`);
-      setTxt('summaryBrideAmount', `${brideAmount.toLocaleString()}원`);
-
-      const gbSum = groomAmount + brideAmount;
-      const gPct = gbSum > 0 ? Math.round((groomAmount / gbSum) * 100) : 50;
-      const bPct = 100 - gPct;
-      const gBar = document.getElementById('ratioGroomBar');
-      const bBar = document.getElementById('ratioBrideBar');
-      if (gBar) gBar.style.width = `${gPct}%`;
-      if (bBar) bBar.style.width = `${bPct}%`;
-
       setTxt('kpiTotalAmount', `${totalAmount.toLocaleString()}원`);
       setTxt('kpiGroomAmount', `${groomAmount.toLocaleString()}원`);
       setTxt('kpiGroomCount', String(groomCount));
@@ -6698,7 +6540,9 @@
       setTxt('coupleHeroTicketsTotal', `총 ${totalTickets.toLocaleString()}장`);
       setTxt('coupleHeroTicketsDetail', `성인 ${totalAdultTickets}장 · 어린이 ${totalChildTickets}장`);
 
+      // 신랑·신부 따로 관리: 현재 접속/등록 중인 한쪽 누적 금액만 표시 (상대측 비공개)
       const restrictedSide = getRestrictedSide();
+      const effectiveSide = restrictedSide || (currentUserRole === 'admin' ? (adminDeskSide === 'bride' ? 'bride' : 'groom') : null);
       const singleDot = document.getElementById('summarySingleDot');
       const singleLabel = document.getElementById('summarySingleLabel');
       const singleAmt = document.getElementById('summarySingleAmount');
@@ -6707,7 +6551,7 @@
       const singleAvgLabel = document.getElementById('kpiSingleAvgLabel');
       const singleAvgVal = document.getElementById('kpiSingleAvgVal');
 
-      if (restrictedSide === 'groom') {
+      if (effectiveSide === 'groom') {
         if (singleDot) singleDot.className = 'w-3 h-3 rounded-full bg-wedding-groom inline-block';
         if (singleLabel) {
           singleLabel.className = 'text-xs sm:text-sm font-extrabold text-wedding-groom';
@@ -6721,7 +6565,7 @@
         if (singleAvgVal) singleAvgVal.innerText = gAvg.toLocaleString() + '원';
         setTxt('coupleHeroSingleCountVal', `${groomCount}명`);
         setTxt('coupleHeroSingleAvgVal', `${gAvg.toLocaleString()}원`);
-      } else if (restrictedSide === 'bride') {
+      } else if (effectiveSide === 'bride') {
         if (singleDot) singleDot.className = 'w-3 h-3 rounded-full bg-wedding-bride inline-block';
         if (singleLabel) {
           singleLabel.className = 'text-xs sm:text-sm font-extrabold text-wedding-bride';
@@ -6735,6 +6579,20 @@
         if (singleAvgVal) singleAvgVal.innerText = bAvg.toLocaleString() + '원';
         setTxt('coupleHeroSingleCountVal', `${brideCount}명`);
         setTxt('coupleHeroSingleAvgVal', `${bAvg.toLocaleString()}원`);
+      } else {
+        if (singleDot) singleDot.className = 'w-3 h-3 rounded-full bg-amber-500 inline-block';
+        if (singleLabel) {
+          singleLabel.className = 'text-xs sm:text-sm font-extrabold text-stone-800';
+          singleLabel.innerText = '총 누적 축의금';
+        }
+        if (singleAmt) singleAmt.innerText = totalAmount.toLocaleString() + '원';
+        if (singleCntLabel) singleCntLabel.innerText = '총 접수 인원';
+        if (singleCntVal) singleCntVal.innerText = `${totalCount}명`;
+        if (singleAvgLabel) singleAvgLabel.innerText = '1인당 평균 축의금';
+        const totalAvg = totalCount > 0 ? Math.round(totalAmount / totalCount) : 0;
+        if (singleAvgVal) singleAvgVal.innerText = totalAvg.toLocaleString() + '원';
+        setTxt('coupleHeroSingleCountVal', `${totalCount}명`);
+        setTxt('coupleHeroSingleAvgVal', `${totalAvg.toLocaleString()}원`);
       }
 
       setTxt('filterCount_all', `(${totalCount})`);
@@ -7029,18 +6887,10 @@
     function renderCharts() {
       if (typeof Chart === 'undefined') return;
 
-      let groomAmt = 0;
-      let brideAmt = 0;
-      let neutralAmt = 0;
-
       const distCounts = [0, 0, 0, 0, 0, 0]; // 3만이하, 5만, 10만, 15~20만, 30만, 50만이상
 
       records.forEach(r => {
         const amt = Math.round(Number(r.amount) || 0);
-        if (r.side === 'groom') groomAmt += amt;
-        else if (r.side === 'bride') brideAmt += amt;
-        else neutralAmt += amt;
-
         if (amt <= 30000) distCounts[0]++;
         else if (amt <= 50000) distCounts[1]++;
         else if (amt <= 100000) distCounts[2]++;
@@ -7048,44 +6898,6 @@
         else if (amt <= 300000) distCounts[4]++;
         else distCounts[5]++;
       });
-
-      const totalAmt = groomAmt + brideAmt + neutralAmt;
-      const gRatio = totalAmt > 0 ? Math.round((groomAmt / totalAmt) * 100) : 0;
-      const bRatio = totalAmt > 0 ? Math.round((brideAmt / totalAmt) * 100) : 0;
-      const nRatio = totalAmt > 0 ? Math.max(0, 100 - gRatio - bRatio) : 0;
-
-      const setTxt = (id, val) => {
-        const el = document.getElementById(id);
-        if (el) el.innerText = val;
-      };
-      setTxt('statRatioGroom', `${gRatio}%`);
-      setTxt('statRatioBride', `${bRatio}%`);
-      setTxt('statRatioNeutral', `${nRatio}%`);
-
-      const ratioCanvas = document.getElementById('sideRatioChart');
-      if (ratioCanvas && !getRestrictedSide()) {
-        if (sideRatioChartInstance) sideRatioChartInstance.destroy();
-        sideRatioChartInstance = new Chart(ratioCanvas.getContext('2d'), {
-          type: 'doughnut',
-          data: {
-            labels: ['신랑측', '신부측', '미구분'],
-            datasets: [{
-              data: totalAmt > 0 ? [groomAmt, brideAmt, neutralAmt] : [1, 1, 0],
-              backgroundColor: ['#4A6FA5', '#D9737E', '#9CA3AF'],
-              borderWidth: 2,
-              borderColor: '#FFFFFF'
-            }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '66%',
-            plugins: {
-              legend: { position: 'bottom' }
-            }
-          }
-        });
-      }
 
       const distCanvas = document.getElementById('amountDistChart');
       if (distCanvas) {
