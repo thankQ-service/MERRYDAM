@@ -4071,6 +4071,7 @@
     let mqttFlushTimer = null;
     let mqttReconcileTimer = null;
     let mqttConnectTimer = null;
+    let mqttWatchdogTimer = null;
     let ntfyRelayStarted = false;
 
     async function loadMqttLib() {
@@ -4093,6 +4094,7 @@
 
     function startMqttRealtime() {
       if (isCloudActive || isMqttActive || mqttClient) return;
+      startMqttWatchdog();
       loadMqttLib().then((lib) => {
         connectMqttBroker(lib);
       }).catch(() => {
@@ -4132,6 +4134,11 @@
         }
         mqttSeenIds = new Set();
         mqttSentTombstones = new Set();
+        if (globalEventSource) {
+          try { globalEventSource.close(); } catch (e) {}
+          globalEventSource = null;
+          isSseConnected = false;
+        }
         try {
           client.subscribe(MQTT_BASE_TOPIC + '#', { qos: 1 });
         } catch (e) {}
@@ -4150,28 +4157,43 @@
         if (!isCloudActive && cloudSyncMode === 'mqtt') {
           cloudSyncMode = 'connecting';
         }
+        // 일시적으로 끊긴 경우: 자동 재접속을 기다리지 않고 20초 뒤 브로커를 점검/교체
         setTimeout(() => {
-          if (!isCloudActive && !isMqttActive) startNtfyRelayFallback();
+          if (isCloudActive || isMqttActive) return;
+          if (mqttClient === client && client.connected) return;
+          startNtfyRelayFallback(); // 임시로 보조 릴레이도 함께 가동 (데이터 유실 방지)
         }, 20000);
       });
 
       client.on('error', (err) => {
+        // 브로커가 일시적으로 응답하지 않을 수 있으므로 즉시 포기하지 않고
+        // mqtt.js 자동 재접속 + 워치독(20초)으로 다른 브로커를 계속 시도합니다.
         console.warn('MQTT relay note:', err && err.message ? err.message : err);
-        if (!everOpened) {
-          try { client.end(true); } catch (e) {}
-          if (mqttClient === client) mqttClient = null;
-          mqttBrokerIndex += 1;
-          if (mqttBrokerIndex < MQTT_BROKER_URLS.length) {
-            loadMqttLib().then((l) => connectMqttBroker(l)).catch(() => startNtfyRelayFallback());
-          } else {
-            startNtfyRelayFallback();
-          }
-        }
       });
 
       mqttConnectTimer = setTimeout(() => {
         if (!everOpened) startNtfyRelayFallback();
       }, 12000);
+      startMqttWatchdog();
+    }
+
+    function startMqttWatchdog() {
+      if (mqttWatchdogTimer) return;
+      mqttWatchdogTimer = setInterval(() => {
+        if (isCloudActive) {
+          clearInterval(mqttWatchdogTimer);
+          mqttWatchdogTimer = null;
+          return;
+        }
+        if (isMqttActive && mqttClient && mqttClient.connected) return;
+        // 20초마다 연결 상태 점검: 끊겨 있으면 다음 브로커로 교체 재시도
+        if (mqttClient) {
+          try { mqttClient.end(true); } catch (e) {}
+          mqttClient = null;
+        }
+        mqttBrokerIndex += 1;
+        startMqttRealtime();
+      }, 20000);
     }
 
     function mqttHandleMessage(topic, payloadBuf) {
