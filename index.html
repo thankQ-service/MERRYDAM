@@ -4249,8 +4249,8 @@
       if (env.cli === CLIENT_INSTANCE_ID) return;   // 내가 보낸 메시지는 화면 반영만 생략
 
       if (kind === 'd') {
+        // 삭제는 applyIncomingCloudData 안에서 반영해야 화면(접수 내역·통계)까지 즉시 갱신됩니다.
         if (!deletedIdsSet.has(id)) {
-          markIdDeleted(id);
           queueMqttApply({ deletedId: id });
         }
         return;
