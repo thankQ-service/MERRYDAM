@@ -96,6 +96,56 @@
         width: 100% !important;
       }
     }
+
+    /* ── 접수 내역 표: 모바일에서 [축의자 성함]과 [축의 금액] 사이 빈 공간을 없애
+         한눈에 읽히도록 열 폭을 고정 (성함·금액 간격 최소화, 나머지 열은 가로 스크롤) ── */
+    @media (max-width: 639px) {
+      #listRecordTable {
+        min-width: 0 !important;   /* 720px 고정 최소폭 해제: 내용만큼만 넓어지고 필요 시 가로 스크롤 */
+      }
+      #listRecordTable thead th,
+      #listRecordTable tbody td {
+        padding: 10px 6px;
+      }
+      /* 번호 */
+      #listRecordTable thead th:nth-child(1),
+      #listRecordTable tbody td:nth-child(1) {
+        width: 46px;
+        padding-left: 8px;
+        padding-right: 2px;
+      }
+      /* 구분 (신랑측/신부측 배지) */
+      #listRecordTable thead th:nth-child(2),
+      #listRecordTable tbody td:nth-child(2) {
+        width: 72px;
+        padding-left: 4px;
+        padding-right: 2px;
+      }
+      /* 축의자 성함 */
+      #listRecordTable thead th:nth-child(3),
+      #listRecordTable tbody td:nth-child(3) {
+        width: 112px;
+      }
+      /* 축의 금액 */
+      #listRecordTable thead th:nth-child(4),
+      #listRecordTable tbody td:nth-child(4) {
+        width: 132px;
+        padding-right: 10px;
+      }
+      /* 식권 */
+      #listRecordTable thead th:nth-child(5),
+      #listRecordTable tbody td:nth-child(5) {
+        width: 108px;
+      }
+      /* 관리 */
+      #listRecordTable thead th:nth-child(8),
+      #listRecordTable tbody td:nth-child(8) {
+        width: 56px;
+        padding-left: 2px;
+        padding-right: 8px;
+        text-align: center;
+      }
+    }
   </style>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -1219,7 +1269,7 @@
         <!-- 255명 이상 다량 리스트 조회 시에도 페이지가 과도하게 길어지지 않도록 고정 높이 스크롤 및 상단 헤더 고정 적용 -->
         <div class="overflow-x-auto overflow-y-auto max-h-[62vh] w-full">
           <!-- min-w-[720px]과 whitespace-nowrap을 부여하여 모바일에서 글자가 세로 1글자씩 떨어지지 않고 온전히 표시되도록 보장 -->
-          <table class="w-full text-left border-collapse min-w-[720px]">
+          <table id="listRecordTable" class="w-full text-left border-collapse min-w-[720px]">
             <thead class="sticky top-0 z-10 bg-stone-100/95 backdrop-blur-xs shadow-2xs">
               <tr class="border-b border-stone-200 text-[11px] sm:text-xs font-bold text-stone-600 uppercase tracking-wider whitespace-nowrap">
                 <th class="py-3.5 px-4 sm:px-6 w-20 text-center">번호</th>
