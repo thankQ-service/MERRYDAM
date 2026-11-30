@@ -4072,6 +4072,7 @@
     let mqttReconcileTimer = null;
     let mqttConnectTimer = null;
     let mqttWatchdogTimer = null;
+    let mqttResumeHooksInstalled = false;
     let ntfyRelayStarted = false;
 
     async function loadMqttLib() {
@@ -4094,6 +4095,7 @@
 
     function startMqttRealtime() {
       if (isCloudActive || isMqttActive || mqttClient) return;
+      installMqttResumeHooks();
       startMqttWatchdog();
       loadMqttLib().then((lib) => {
         connectMqttBroker(lib);
@@ -4110,7 +4112,7 @@
         client = lib.connect(url, {
           clientId: 'merrydam_' + CLIENT_INSTANCE_ID,
           clean: true,
-          keepalive: 30,
+          keepalive: 60,
           connectTimeout: 8000,
           reconnectPeriod: 2500,
           protocolVersion: 4
@@ -4134,11 +4136,8 @@
         }
         mqttSeenIds = new Set();
         mqttSentTombstones = new Set();
-        if (globalEventSource) {
-          try { globalEventSource.close(); } catch (e) {}
-          globalEventSource = null;
-          isSseConnected = false;
-        }
+        // 보조 릴레이(ntfy)가 이미 켜져 있다면 수신 전용으로 그대로 유지합니다.
+        // (MQTT를 못 쓰는 기기가 보낸 변경도 여기로 들어와 서로 어긋나지 않습니다)
         try {
           client.subscribe(MQTT_BASE_TOPIC + '#', { qos: 1 });
         } catch (e) {}
@@ -4157,12 +4156,17 @@
         if (!isCloudActive && cloudSyncMode === 'mqtt') {
           cloudSyncMode = 'connecting';
         }
-        // 일시적으로 끊긴 경우: 자동 재접속을 기다리지 않고 20초 뒤 브로커를 점검/교체
+        // 일시적으로 끊긴 경우: 8초 뒤 재접속을 먼저 시도하고,
+        // 그래도 화면이 켜져 있는데 연결이 없을 때만 보조 릴레이를 함께 가동
         setTimeout(() => {
           if (isCloudActive || isMqttActive) return;
-          if (mqttClient === client && client.connected) return;
-          startNtfyRelayFallback(); // 임시로 보조 릴레이도 함께 가동 (데이터 유실 방지)
-        }, 20000);
+          mqttEnsureConnected();
+          setTimeout(() => {
+            if (isCloudActive || isMqttActive) return;
+            if (document.visibilityState !== 'visible') return;
+            startNtfyRelayFallback();
+          }, 13000);
+        }, 8000);
       });
 
       client.on('error', (err) => {
@@ -4172,9 +4176,34 @@
       });
 
       mqttConnectTimer = setTimeout(() => {
-        if (!everOpened) startNtfyRelayFallback();
+        if (!everOpened && document.visibilityState === 'visible') startNtfyRelayFallback();
       }, 12000);
       startMqttWatchdog();
+    }
+
+    function mqttEnsureConnected() {
+      if (isCloudActive || isMqttActive) return;
+      if (mqttClient && mqttClient.connected) return;
+      if (mqttClient) {
+        try { mqttClient.end(true); } catch (e) {}
+        mqttClient = null;
+      }
+      startMqttRealtime();
+    }
+
+    // 휴대폰 화면 잠금·앱 전환 후 복귀하면 즉시 실시간 채널을 되살립니다.
+    function installMqttResumeHooks() {
+      if (mqttResumeHooksInstalled) return;
+      mqttResumeHooksInstalled = true;
+      const resume = () => {
+        if (document.visibilityState !== 'visible') return;
+        mqttEnsureConnected();
+        if (isMqttActive) scheduleMqttReconcile(1500);
+      };
+      document.addEventListener('visibilitychange', resume);
+      window.addEventListener('focus', resume);
+      window.addEventListener('online', resume);
+      window.addEventListener('pageshow', resume);
     }
 
     function startMqttWatchdog() {
@@ -4292,6 +4321,21 @@
         if (id) broadcastGlobalEvent({ type: 'delete_id', targetId: id, ts: Date.now() });
       });
     }
+
+    // 연동 상태 진단용 (관리자 콘솔에서 확인 가능)
+    window.merrydamSyncState = function () {
+      return {
+        mode: cloudSyncMode,
+        mqttActive: isMqttActive,
+        mqttConnected: !!(mqttClient && mqttClient.connected),
+        broker: MQTT_BROKER_URLS[mqttBrokerIndex % MQTT_BROKER_URLS.length],
+        relayActive: ntfyRelayStarted,
+        weddings: weddings.length,
+        records: allRecords.length,
+        published: mqttSeenIds.size,
+        deleted: deletedIdsSet.size
+      };
+    };
 
     function mqttHandleEvent(eventObj) {
       if (!eventObj || typeof eventObj !== 'object') return;
