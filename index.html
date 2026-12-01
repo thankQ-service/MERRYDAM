@@ -615,7 +615,7 @@
       </div>
 
       <!-- Right: Cloud Sync Status, Excel/PDF Export & Logout/Exit (모바일에서는 아랫줄 4칸 버튼) -->
-      <div id="appHeaderActions" class="grid grid-cols-4 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto flex-shrink-0">
+      <div id="appHeaderActions" class="grid grid-cols-4 sm:flex items-center gap-1 sm:gap-2 w-full sm:w-auto flex-shrink-0">
         <!-- Cloud Status Indicator (클릭 시 즉시 수동 양방향 동기화 실행) -->
         <button type="button" id="cloudStatusBadge" onclick="forceManualCloudSync()" title="클릭하면 PC·모바일 최신 데이터를 즉시 동기화합니다" class="btn-tactile flex items-center justify-center space-x-1 px-1.5 py-2 sm:px-3 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-colors whitespace-nowrap cursor-pointer">
           <span id="cloudStatusDot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
