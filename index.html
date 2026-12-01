@@ -147,6 +147,37 @@
         text-align: center;
       }
     }
+
+    /* ── [모바일 상단 헤더] 639px 이하: 2단 배치 + 잘림/말줄임 방지 ── */
+    @media (max-width: 639.98px) {
+      #appHeaderInner {
+        height: auto !important;
+        padding-top: 0.5rem;
+        padding-bottom: 0.5rem;
+      }
+      #headerWeddingBadge {
+        white-space: normal !important;
+        word-break: keep-all;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+        line-height: 1.45;
+        text-align: left;
+        display: inline-block;
+      }
+      #headerRoleBadge {
+        line-height: 1.4;
+      }
+      #appHeaderActions > button {
+        min-width: 0;
+        height: 2.25rem;
+      }
+    }
+    /* 아주 좁은 화면(360px 미만)에서는 액션 버튼을 2×2로 */
+    @media (max-width: 359.98px) {
+      #appHeaderActions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
   </style>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -559,38 +590,44 @@
   <!-- 1. 활성 예식 상단 헤더 (브랜드, 현재 예식 표시, 보안 엑셀 다운로드) -->
   <!-- ============================================================== -->
   <header class="bg-white/95 backdrop-blur-md border-b border-[#EBDCCB] sticky top-0 z-30 shadow-xs no-print">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2">
-      <!-- Left: Brand & Active Wedding Info -->
-      <div class="flex items-center space-x-2.5 sm:space-x-3.5 min-w-0">
+    <div id="appHeaderInner" class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2 sm:py-0 h-auto sm:h-20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <!-- Left: Brand & Active Wedding Info (모바일에서는 윗줄, PC에서는 좌측 인라인) -->
+      <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0 w-full sm:w-auto">
         <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-2xl bg-white flex items-center justify-center shadow-sm border border-[#EBDCCB] overflow-hidden flex-shrink-0 p-1">
           <img src="https://i.postimg.cc/TYbMY7rd/img.png" alt="메리담 로고" class="w-full h-full object-contain" onerror="this.onerror=null; this.src='https://placehold.co/48x48/FAF6F0/C5A059?text=MD';">
         </div>
-        <div class="min-w-0">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <h1 class="wedding-title text-lg sm:text-2xl font-bold tracking-tight text-stone-900 whitespace-nowrap">메리담</h1>
-            <span id="headerWeddingBadge" class="px-2 py-0.5 text-[10px] sm:text-xs font-bold bg-[#FAF0E2] text-amber-900 border border-amber-200 rounded-full truncate max-w-[175px] sm:max-w-md md:max-w-xl">
-              예식 대기중
+        <div class="min-w-0 flex-1">
+          <div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+            <h1 class="wedding-title text-lg sm:text-2xl font-bold tracking-tight leading-tight text-stone-900 whitespace-nowrap">메리담</h1>
+            <!-- 역할 배지(신랑측 전용 열람 등): 모바일에서는 제목 옆, PC에서는 날짜 배지 뒤 -->
+            <span class="order-2 sm:order-3 inline-flex items-center leading-tight">
+              <span id="headerRoleBadge" class="hidden px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold rounded-full whitespace-nowrap"></span>
             </span>
-            <span id="headerRoleBadge" class="hidden px-2 py-0.5 text-[10px] sm:text-[11px] font-extrabold rounded-full whitespace-nowrap"></span>
+            <!-- 예식 날짜·시간 배지: 모바일에서는 한 줄 전체를 써서 말줄임 없이 표시 -->
+            <div class="order-3 sm:order-2 w-full sm:w-auto min-w-0 leading-tight">
+              <span id="headerWeddingBadge" class="inline-block max-w-full px-2 py-0.5 text-[10px] sm:text-xs font-bold bg-[#FAF0E2] text-amber-900 border border-amber-200 rounded-full align-middle whitespace-normal sm:whitespace-nowrap sm:truncate sm:max-w-md md:max-w-xl">
+                예식 대기중
+              </span>
+            </div>
           </div>
           <p class="text-[11px] sm:text-xs text-stone-500 hidden sm:block truncate mt-0.5">프리미엄 축의대 대행 전문 · 스마트 실시간 정산 시스템</p>
         </div>
       </div>
 
-      <!-- Right: Cloud Sync Status, Excel/PDF Export & Logout/Exit -->
-      <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
+      <!-- Right: Cloud Sync Status, Excel/PDF Export & Logout/Exit (모바일에서는 아랫줄 4칸 버튼) -->
+      <div id="appHeaderActions" class="grid grid-cols-4 sm:flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto flex-shrink-0">
         <!-- Cloud Status Indicator (클릭 시 즉시 수동 양방향 동기화 실행) -->
-        <button type="button" id="cloudStatusBadge" onclick="forceManualCloudSync()" title="클릭하면 PC·모바일 최신 데이터를 즉시 동기화합니다" class="btn-tactile flex items-center space-x-1 px-2 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-colors whitespace-nowrap cursor-pointer">
-          <span id="cloudStatusDot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <button type="button" id="cloudStatusBadge" onclick="forceManualCloudSync()" title="클릭하면 PC·모바일 최신 데이터를 즉시 동기화합니다" class="btn-tactile flex items-center justify-center space-x-1 px-1.5 py-2 sm:px-3 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 transition-colors whitespace-nowrap cursor-pointer">
+          <span id="cloudStatusDot" class="w-1.5 h-1.5 sm:w-2 sm:h-2 rounded-full bg-emerald-500 animate-pulse flex-shrink-0"></span>
           <span id="cloudStatusText" class="hidden md:inline">PC·모바일 실시간 연동 중</span>
           <span id="cloudStatusTextMobile" class="md:hidden">실시간 연동</span>
         </button>
 
         <!-- Header Excel Export Button -->
         <button type="button" onclick="handleExcelDownloadClick()" 
-          class="btn-tactile flex items-center space-x-1 bg-[#2E7D32] hover:bg-[#256629] text-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap"
+          class="btn-tactile flex items-center justify-center space-x-1 bg-[#2E7D32] hover:bg-[#256629] text-white px-1.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[10px] sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap"
           title="엑셀 정산 장부 다운로드 (신랑측 / 신부측 / 전체 통합)">
-          <i class="fa-solid fa-file-excel text-xs sm:text-sm"></i>
+          <i class="fa-solid fa-file-excel text-[11px] sm:text-sm"></i>
           <span class="hidden sm:inline">엑셀 다운로드</span>
           <span class="sm:hidden">엑셀</span>
           <i id="headerExcelLockIcon" class="fa-solid fa-download text-[9px] sm:text-[10px] text-green-200 ml-0.5"></i>
@@ -598,18 +635,18 @@
 
         <!-- Header PDF Export Button -->
         <button type="button" onclick="handlePdfDownloadClick()" 
-          class="btn-tactile flex items-center space-x-1 bg-[#B91C1C] hover:bg-[#991B1B] text-white px-2.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap"
+          class="btn-tactile flex items-center justify-center space-x-1 bg-[#B91C1C] hover:bg-[#991B1B] text-white px-1.5 py-2 sm:px-3.5 sm:py-2.5 rounded-xl text-[10px] sm:text-sm font-bold shadow-sm transition-all whitespace-nowrap"
           title="A4 세로형 PDF 정산 장부 다운로드">
-          <i class="fa-solid fa-file-pdf text-xs sm:text-sm"></i>
+          <i class="fa-solid fa-file-pdf text-[11px] sm:text-sm"></i>
           <span class="hidden sm:inline">PDF 다운로드</span>
           <span class="sm:hidden">PDF</span>
         </button>
 
         <!-- Switch / Exit Wedding Button -->
         <button type="button" onclick="confirmExitWeddingSession()" 
-          class="btn-tactile flex items-center space-x-1 bg-stone-100 hover:bg-stone-200 text-stone-700 px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-xl text-xs font-bold border border-stone-200 transition-all whitespace-nowrap" 
+          class="btn-tactile flex items-center justify-center space-x-1 bg-stone-100 hover:bg-stone-200 text-stone-700 px-1.5 py-2 sm:px-3 sm:py-2.5 rounded-xl text-[10px] sm:text-xs font-bold border border-stone-200 transition-all whitespace-nowrap" 
           title="현재 예식 나가기">
-          <i class="fa-solid fa-arrow-right-from-bracket text-stone-500"></i>
+          <i class="fa-solid fa-arrow-right-from-bracket text-stone-500 text-[11px] sm:text-xs"></i>
           <span id="headerExitBtnText" class="hidden lg:inline">예식 나가기</span>
           <span id="headerExitBtnTextMobile" class="lg:hidden">나가기</span>
         </button>
