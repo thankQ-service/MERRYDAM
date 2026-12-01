@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>MERRYDAM sync probe</title>
+<style>
+  body{font-family:system-ui,sans-serif;margin:16px;font-size:13px}
+  pre{background:#111;color:#0f0;padding:8px;height:340px;overflow:auto;font-size:11px;white-space:pre-wrap}
+  .row{margin:4px 0}
+  button{padding:4px 8px;margin-right:6px}
+  .tag{display:inline-block;padding:1px 6px;border-radius:4px;color:#fff;font-size:11px}
+  .up{background:#0a7}.down{background:#a00}
+</style>
+</head>
+<body>
+<h3>MERRYDAM MQTT probe (관찰용)</h3>
+<div class="row">상태: <span id="st"></span></div>
+<div class="row">
+  <button id="pubTest">테스트 레코드 발행</button>
+  <button id="pubDel">테스트 레코드 삭제(묘비) 발행</button>
+  <button id="clear">로그 지우기</button>
+</div>
+<div class="row">발행 결과: <span id="pubres">-</span></div>
+<pre id="log"></pre>
+<script type="module">
+const ROOM = 'merrydam/v7/md77985590x7k2q/';
+const BROKERS = ['wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const CLIENT = 'probe_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+const logEl = document.getElementById('log');
+const stEl = document.getElementById('st');
+const counts = {};
+window.__probe = { messages: [], clients: [] };
+
+function log(line, cls) {
+  const t = new Date().toISOString().slice(11,23);
+  const div = document.createElement('div');
+  div.textContent = t + '  ' + line;
+  logEl.appendChild(div);
+  logEl.scrollTop = logEl.scrollHeight;
+  if (line.length > 900) line = line.slice(0,900) + '…';
+  window.__probe.messages.push(t + ' ' + line);
+}
+
+function renderState() {
+  stEl.innerHTML = BROKERS.map((b,i)=>{
+    const c = counts[i] || {};
+    const cls = c.connected ? 'up' : 'down';
+    return `<span class="tag ${cls}">${b.includes('hivemq')?'hivemq':'mosquitto'} ${c.connected?'connected':'down'} (sub:${c.sub||0}, msg:${c.msgs||0})</span> `;
+  }).join('');
+}
+
+const lib = await import('https://unpkg.com/mqtt@5.10.1/dist/mqtt.esm.js');
+const mqtt = (lib && lib.default && typeof lib.default.connect === 'function') ? lib.default : lib;
+
+BROKERS.forEach((url, idx) => {
+  counts[idx] = { connected:false, sub:0, msgs:0 };
+  const c = mqtt.connect(url, { clientId: CLIENT + '_' + idx, clean:true, keepalive:60, connectTimeout:8000, reconnectPeriod:3000, protocolVersion:4 });
+  window.__probe.clients[idx] = c;
+  c.on('connect', () => {
+    counts[idx].connected = true; renderState();
+    log('[connect] ' + url);
+    c.subscribe(ROOM + '#', { qos:1 }, (err, granted) => {
+      counts[idx].sub = granted ? granted.length : 0; renderState();
+      log('[subscribe] ' + url + ' -> ' + JSON.stringify(granted) + (err ? ' err=' + err.message : ''));
+    });
+  });
+  c.on('message', (topic, payload) => {
+    counts[idx].msgs++; renderState();
+    let txt = '';
+    try { txt = payload.toString(); } catch(e) { txt = String(payload); }
+    let item = null;
+    try { item = JSON.parse(txt); } catch(e) {}
+    const short = item ? (item.t + ' cli=' + String(item.cli).slice(0,18) + ' ts=' + (item.ts||'') + (item.item ? ' name=' + (item.item.guestName||item.item.groomName||'') + ' amt=' + (item.item.amount ?? '') + ' wid=' + (item.item.weddingId||item.item.id||'') : '')) : txt.slice(0,200);
+    log('[' + (url.includes('hivemq')?'hivemq':'mosq') + '] ' + topic.replace(ROOM,'') + '  ' + short);
+  });
+  c.on('error', (e) => { log('[error] ' + url + ' ' + (e && e.message ? e.message : e)); });
+  c.on('close', () => { counts[idx].connected = false; renderState(); log('[close] ' + url); });
+  c.on('reconnect', () => { log('[reconnect] ' + url); });
+});
+
+window.__probe.publish = (topic, payload) => {
+  let n = 0;
+  BROKERS.forEach((url, idx) => {
+    const c = window.__probe.clients[idx];
+    if (c && c.connected) { c.publish(topic, payload, { qos:1, retain:true }); n++; }
+  });
+  return n;
+};
+
+const TEST_ID = 'rec_test_probe_sync_0001';
+const TEST_WID = 'wed_test_probe_sync_0001';
+
+document.getElementById('pubTest').onclick = () => {
+  const rec = {
+    id: TEST_ID, weddingId: TEST_WID, envelopeNum: 1, side: 'groom',
+    guestName: '연동테스트', amount: 10000, adultTickets: 1, childTickets: 0, tickets: 1,
+    memo: 'probe', timeStr: '', createdAt: Date.now(), updatedAt: Date.now(),
+    weddingCoupleKey: '프로브|테스트'
+  };
+  const n = window.__probe.publish(ROOM + 'r/' + TEST_ID, JSON.stringify({ t:'r', cli:CLIENT, ts:Date.now(), item:rec }));
+  document.getElementById('pubres').textContent = 'sent to ' + n + ' broker(s)';
+  log('[publish] r/' + TEST_ID + ' -> ' + n + ' broker(s)');
+};
+
+document.getElementById('pubDel').onclick = () => {
+  let n = 0;
+  BROKERS.forEach((url, idx) => {
+    const c = window.__probe.clients[idx];
+    if (!c || !c.connected) return;
+    c.publish(ROOM + 'd/' + TEST_ID, JSON.stringify({ t:'d', cli:CLIENT, ts:Date.now() }), { qos:1, retain:true });
+    c.publish(ROOM + 'r/' + TEST_ID, '', { qos:1, retain:true });
+    n++;
+  });
+  document.getElementById('pubres').textContent = 'tombstone sent to ' + n + ' broker(s)';
+  log('[publish] d/' + TEST_ID + ' + empty r/' + TEST_ID + ' -> ' + n);
+};
+
+document.getElementById('clear').onclick = () => { logEl.innerHTML = ''; };
+renderState();
+log('clientId=' + CLIENT);
+</script>
+</body>
+</html>
