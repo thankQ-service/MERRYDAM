@@ -3866,14 +3866,19 @@
 
     async function forceManualCloudSync() {
       showToast('PC·모바일·태블릿 최신 데이터를 동기화 및 검수하고 있습니다...', 'info');
-      if (isMqttActive && mqttClient) {
-        mqttSeenIds = new Set();
-        mqttSentTombstones = new Set();
-        try {
-          mqttClient.unsubscribe(MQTT_BASE_TOPIC + '#');
-          mqttClient.subscribe(MQTT_BASE_TOPIC + '#', { qos: 1 });
-        } catch (e) {}
-        scheduleMqttReconcile(2500);
+      if (isMqttActive && mqttAnyConnected()) {
+        // 두 브로커 모두에서 최신 보관(retained) 장부를 다시 받아 합칩니다.
+        for (let i = 0; i < mqttConnections.length; i++) {
+          const conn = mqttConnections[i];
+          if (!conn || !conn.connected || !conn.client) continue;
+          mqttBrokerStateOf(i).ids = new Set();
+          mqttBrokerStateOf(i).dels = new Set();
+          try {
+            conn.client.unsubscribe(MQTT_BASE_TOPIC + '#');
+            conn.client.subscribe(MQTT_BASE_TOPIC + '#', { qos: 1 });
+          } catch (e) {}
+        }
+        scheduleMqttReconcile(6000);
         consolidateWeddingsAndRecords();
         if (activeWedding) filterRecordsForActiveWedding();
         showToast('실시간 동기화 최신 장부로 갱신했습니다.', 'success');
@@ -4011,6 +4016,11 @@
     //    공개 토픽 4KB 제한 때문에 실제 예식장(접수 수백 건)에서 곧 끊겼습니다.
     //  · MQTT는 건수 한도 없이 접수 1건 = 메시지 1건으로 즉시 전파되며,
     //    retained(서버 보관) 방식이라 새로 접속한 기기도 전체 장부를 바로 받습니다.
+    //  · [중요] 브로커는 서로 데이터를 주고받지 않습니다. 기기마다 브로커를 하나씩 골라
+    //    접속하면, 서로 다른 브로커에 붙은 기기끼리(예: 사무실 PC ↔ 현장 PC) 장부가
+    //    오가지 않아 'PC끼리만 실시간 연동이 안 되는' 문제가 생깁니다.
+    //    그래서 모든 기기는 두 브로커에 동시에 접속해 게시·구독하고,
+    //    브로커별 보관 현황을 따로 기록해 한쪽에만 있는 데이터를 다른 쪽에도 채웁니다.
     //  토픽 구조
     //    예식  : merrydam/v7/<ROOM>/w/<weddingId>   (retained)
     //    접수  : merrydam/v7/<ROOM>/r/<recordId>    (retained)
@@ -4028,18 +4038,41 @@
       'https://esm.sh/mqtt@5.10.1'
     ];
     let mqttLib = null;
-    let mqttClient = null;
+    // 브로커별 접속 상태 (index는 MQTT_BROKER_URLS와 1:1)
+    //  { url, client, connected, everOpened, connectedAt, downSince }
+    let mqttConnections = [];
+    // 브로커별 보관 현황: 그 브로커가 들고 있는 항목/삭제표시 (브로커끼리 공유되지 않음)
+    let mqttBrokerState = [];
     let isMqttActive = false;
-    let mqttBrokerIndex = 0;
-    let mqttSeenIds = new Set();
-    let mqttSentTombstones = new Set();
+    // 같은 메시지가 두 브로커에서 각각 도착하므로 1번만 반영
+    let mqttSeenMsgKeys = new Set();
     let mqttIncomingQueue = { weddings: [], records: [], deletedIds: [] };
     let mqttFlushTimer = null;
     let mqttReconcileTimer = null;
-    let mqttConnectTimer = null;
     let mqttWatchdogTimer = null;
+    let mqttKeepaliveTimer = null;
     let mqttResumeHooksInstalled = false;
     let ntfyRelayStarted = false;
+
+    function mqttBrokerStateOf(idx) {
+      if (!mqttBrokerState[idx]) mqttBrokerState[idx] = { ids: new Set(), dels: new Set() };
+      return mqttBrokerState[idx];
+    }
+
+    function mqttAnyConnected() {
+      for (let i = 0; i < mqttConnections.length; i++) {
+        if (mqttConnections[i] && mqttConnections[i].connected) return true;
+      }
+      return false;
+    }
+
+    function mqttConnectedCount() {
+      let n = 0;
+      for (let i = 0; i < mqttConnections.length; i++) {
+        if (mqttConnections[i] && mqttConnections[i].connected) n++;
+      }
+      return n;
+    }
 
     async function loadMqttLib() {
       if (mqttLib) return mqttLib;
@@ -4060,101 +4093,127 @@
     }
 
     function startMqttRealtime() {
-      if (isCloudActive || isMqttActive || mqttClient) return;
+      if (isCloudActive) return;
       installMqttResumeHooks();
       startMqttWatchdog();
+      startMqttKeepalive();
+      if (mqttLib) {
+        mqttEnsureConnected();
+        return;
+      }
       loadMqttLib().then((lib) => {
-        connectMqttBroker(lib);
+        connectAllMqttBrokers(lib);
       }).catch(() => {
         startNtfyRelayFallback();
       });
     }
 
-    function connectMqttBroker(lib) {
-      if (isCloudActive || mqttClient) return;
-      const url = MQTT_BROKER_URLS[mqttBrokerIndex % MQTT_BROKER_URLS.length];
+    // 기기마다 브로커 1개만 고르지 않고, 사용 가능한 모든 브로커에 동시에 접속합니다.
+    function connectAllMqttBrokers(lib) {
+      if (isCloudActive) return;
+      for (let i = 0; i < MQTT_BROKER_URLS.length; i++) {
+        const conn = mqttConnections[i];
+        if (conn && conn.client) continue; // 이미 접속/자동 재접속 중
+        connectMqttBroker(i, lib);
+      }
+    }
+
+    function connectMqttBroker(idx, libOverride) {
+      if (isCloudActive) return;
+      const lib = libOverride || mqttLib;
+      if (!lib) return;
+      const url = MQTT_BROKER_URLS[idx];
+      const prev = mqttConnections[idx];
+      if (prev && prev.client) {
+        try { prev.client.end(true); } catch (e) {}
+      }
       let client;
       try {
         client = lib.connect(url, {
-          clientId: 'merrydam_' + CLIENT_INSTANCE_ID,
+          clientId: 'merrydam_' + CLIENT_INSTANCE_ID + '_' + idx,
           clean: true,
           keepalive: 60,
-          connectTimeout: 8000,
-          reconnectPeriod: 2500,
+          connectTimeout: 10000,
+          reconnectPeriod: 3000,
           protocolVersion: 4
         });
       } catch (e) {
-        startNtfyRelayFallback();
+        mqttConnections[idx] = { url, client: null, connected: false, everOpened: false, connectedAt: 0, downSince: Date.now() };
         return;
       }
-      mqttClient = client;
-      let everOpened = false;
+      const conn = { url, client, connected: false, everOpened: false, connectedAt: 0, downSince: Date.now() };
+      mqttConnections[idx] = conn;
+      mqttBrokerStateOf(idx);
 
       client.on('connect', () => {
-        everOpened = true;
+        conn.connected = true;
+        conn.everOpened = true;
+        conn.connectedAt = Date.now();
+        conn.downSince = 0;
         isMqttActive = true;
         cloudSyncMode = 'mqtt';
-        cloudDiagnosticDetail = 'MQTT 실시간 동기화에 연결되었습니다. PC·모바일·태블릿에서 예식 등록·접수·수정·삭제가 0.1~0.5초 안에 서로 즉시 반영됩니다.';
+        cloudDiagnosticDetail = 'MQTT 실시간 동기화에 연결되었습니다. PC·모바일·태블릿에서 예식 등록·접수·수정·삭제가 0.1~1초 안에 서로 즉시 반영됩니다.';
         setCloudBadgeState('mqtt', '실시간 동기화 연결됨');
         const hint = document.getElementById('gateSyncStatusHint');
         if (hint) {
           hint.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>실시간 연동됨</span>';
         }
-        mqttSeenIds = new Set();
-        mqttSentTombstones = new Set();
         // 보조 릴레이(ntfy)가 이미 켜져 있다면 수신 전용으로 그대로 유지합니다.
-        // (MQTT를 못 쓰는 기기가 보낸 변경도 여기로 들어와 서로 어긋나지 않습니다)
         try {
           client.subscribe(MQTT_BASE_TOPIC + '#', { qos: 1 });
         } catch (e) {}
         // 새로 접속한 기기는 retained 메시지로 전체 장부를 받은 뒤,
-        // 서버에 없는 내 기기 데이터만 보충 전송합니다.
+        // 이 브로커에 없는 내 데이터만 보충 전송합니다.
         scheduleMqttReconcile(4000);
-        scheduleMqttReconcile(10000);
+        scheduleMqttReconcile(12000);
       });
 
       client.on('message', (topic, payload) => {
-        mqttHandleMessage(topic, payload);
+        mqttHandleMessage(idx, topic, payload);
       });
 
       client.on('close', () => {
-        isMqttActive = false;
-        if (!isCloudActive && cloudSyncMode === 'mqtt') {
+        conn.connected = false;
+        conn.downSince = Date.now();
+        isMqttActive = mqttAnyConnected();
+        if (!isCloudActive && !isMqttActive && cloudSyncMode === 'mqtt') {
           cloudSyncMode = 'connecting';
         }
-        // 일시적으로 끊긴 경우: 8초 뒤 재접속을 먼저 시도하고,
-        // 그래도 화면이 켜져 있는데 연결이 없을 때만 보조 릴레이를 함께 가동
+        // 한 브로커가 끊겨도 다른 브로커는 계속 동작합니다.
+        // 끊긴 브로커는 조금 뒤 다시 붙여 보고, 둘 다 끊겼을 때만 보조 릴레이를 함께 가동합니다.
         setTimeout(() => {
-          if (isCloudActive || isMqttActive) return;
+          if (isCloudActive) return;
           mqttEnsureConnected();
           setTimeout(() => {
-            if (isCloudActive || isMqttActive) return;
+            if (isCloudActive || mqttAnyConnected()) return;
             if (document.visibilityState !== 'visible') return;
             startNtfyRelayFallback();
-          }, 13000);
-        }, 8000);
+          }, 15000);
+        }, 6000);
       });
 
       client.on('error', (err) => {
         // 브로커가 일시적으로 응답하지 않을 수 있으므로 즉시 포기하지 않고
-        // mqtt.js 자동 재접속 + 워치독(20초)으로 다른 브로커를 계속 시도합니다.
-        console.warn('MQTT relay note:', err && err.message ? err.message : err);
+        // mqtt.js 자동 재접속 + 워치독으로 계속 시도합니다.
+        console.warn('MQTT relay note (' + url + '):', err && err.message ? err.message : err);
       });
-
-      mqttConnectTimer = setTimeout(() => {
-        if (!everOpened && document.visibilityState === 'visible') startNtfyRelayFallback();
-      }, 12000);
-      startMqttWatchdog();
     }
 
     function mqttEnsureConnected() {
-      if (isCloudActive || isMqttActive) return;
-      if (mqttClient && mqttClient.connected) return;
-      if (mqttClient) {
-        try { mqttClient.end(true); } catch (e) {}
-        mqttClient = null;
+      if (isCloudActive) return;
+      if (!mqttLib) {
+        startMqttRealtime();
+        return;
       }
-      startMqttRealtime();
+      const now = Date.now();
+      for (let i = 0; i < MQTT_BROKER_URLS.length; i++) {
+        const conn = mqttConnections[i];
+        if (conn && conn.connected) continue;
+        // mqtt.js가 자동 재접속하는 중이면 잠시 기다립니다.
+        if (conn && conn.client && conn.downSince && now - conn.downSince < 7000) continue;
+        connectMqttBroker(i);
+      }
+      startMqttKeepalive();
     }
 
     // 휴대폰 화면 잠금·앱 전환 후 복귀하면 즉시 실시간 채널을 되살립니다.
@@ -4164,7 +4223,7 @@
       const resume = () => {
         if (document.visibilityState !== 'visible') return;
         mqttEnsureConnected();
-        if (isMqttActive) scheduleMqttReconcile(1500);
+        if (mqttAnyConnected()) scheduleMqttReconcile(2000);
       };
       document.addEventListener('visibilitychange', resume);
       window.addEventListener('focus', resume);
@@ -4180,18 +4239,24 @@
           mqttWatchdogTimer = null;
           return;
         }
-        if (isMqttActive && mqttClient && mqttClient.connected) return;
-        // 20초마다 연결 상태 점검: 끊겨 있으면 다음 브로커로 교체 재시도
-        if (mqttClient) {
-          try { mqttClient.end(true); } catch (e) {}
-          mqttClient = null;
-        }
-        mqttBrokerIndex += 1;
-        startMqttRealtime();
+        // 20초마다 브로커별 연결 상태 점검: 끊긴 브로커만 다시 붙입니다.
+        mqttEnsureConnected();
+        isMqttActive = mqttAnyConnected();
       }, 20000);
     }
 
-    function mqttHandleMessage(topic, payloadBuf) {
+    // 접수·수정이 없는 조용한 시간에도 기기끼리 어긋난 부분을 1분마다 스스로 맞춥니다.
+    // (브로커별 보관 현황을 비교하므로 실제로 빠진 항목이 없으면 아무것도 보내지 않습니다)
+    function startMqttKeepalive() {
+      if (mqttKeepaliveTimer) return;
+      mqttKeepaliveTimer = setInterval(() => {
+        if (isCloudActive || !mqttAnyConnected()) return;
+        if (document.visibilityState === 'hidden') return;
+        scheduleMqttReconcile(200);
+      }, 60000);
+    }
+
+    function mqttHandleMessage(brokerIdx, topic, payloadBuf) {
       if (!topic || !topic.startsWith(MQTT_BASE_TOPIC)) return;
       const rel = topic.slice(MQTT_BASE_TOPIC.length);
       const slash = rel.indexOf('/');
@@ -4199,19 +4264,31 @@
       const kind = rel.slice(0, slash);
       const id = rel.slice(slash + 1);
       if (!id) return;
+      const brokerState = mqttBrokerStateOf(brokerIdx);
 
       let raw = '';
       try { raw = String(payloadBuf === undefined || payloadBuf === null ? '' : payloadBuf); } catch (e) { raw = ''; }
       if (!raw) {
-        mqttSeenIds.add(id);
+        // 빈 payload = 이 브로커에서는 보관이 해제된 항목
+        if (kind === 'd') brokerState.dels.add(id);
+        else brokerState.ids.add(id);
         return;
       }
 
       let env = null;
       try { env = JSON.parse(raw); } catch (e) { return; }
       if (!env || typeof env !== 'object') return;
-      // 서버에 이미 존재하는 항목은 '이미 반영됨'으로 기록 (재전송 방지)
-      mqttSeenIds.add(id);
+
+      // 이 브로커가 해당 항목을 보관 중임을 기록 (재전송 방지 + 브로커 간 빈틈 확인용)
+      if (kind === 'd') brokerState.dels.add(id);
+      else brokerState.ids.add(id);
+
+      // 같은 메시지가 두 브로커에서 각각 도착 → 한 번만 반영
+      const msgKey = kind + '|' + id + '|' + (env.ts || 0) + '|' + (env.cli || '');
+      if (mqttSeenMsgKeys.has(msgKey)) return;
+      mqttSeenMsgKeys.add(msgKey);
+      if (mqttSeenMsgKeys.size > 5000) mqttSeenMsgKeys.clear();
+
       if (env.cli === CLIENT_INSTANCE_ID) return;   // 내가 보낸 메시지는 화면 반영만 생략
 
       if (kind === 'd') {
@@ -4250,31 +4327,46 @@
       });
     }
 
-    function mqttPublish(kind, id, item) {
-      if (!isMqttActive || !mqttClient || !id) return;
-      try {
-        mqttClient.publish(
-          MQTT_BASE_TOPIC + kind + '/' + id,
-          JSON.stringify({ t: kind, cli: CLIENT_INSTANCE_ID, ts: Date.now(), item }),
-          { qos: 1, retain: true }
-        );
-      } catch (e) {}
+    // 접속 중인 모든 브로커로 게시 (onlyIdx를 주면 그 브로커에만)
+    function mqttPublishItem(kind, id, item, onlyIdx) {
+      if (!id) return 0;
+      const body = JSON.stringify({ t: kind, cli: CLIENT_INSTANCE_ID, ts: Date.now(), item });
+      let sent = 0;
+      for (let i = 0; i < mqttConnections.length; i++) {
+        if (typeof onlyIdx === 'number' && i !== onlyIdx) continue;
+        const conn = mqttConnections[i];
+        if (!conn || !conn.connected || !conn.client) continue;
+        try {
+          conn.client.publish(MQTT_BASE_TOPIC + kind + '/' + id, body, { qos: 1, retain: true });
+          sent++;
+        } catch (e) {}
+      }
+      return sent;
     }
 
-    function mqttPublishTombstone(id) {
-      if (!isMqttActive || !mqttClient || !id) return;
-      if (mqttSentTombstones.has(id)) return;
-      mqttSentTombstones.add(id);
-      try {
-        mqttClient.publish(
-          MQTT_BASE_TOPIC + 'd/' + id,
-          JSON.stringify({ t: 'd', cli: CLIENT_INSTANCE_ID, ts: Date.now() }),
-          { qos: 1, retain: true }
-        );
-        // 남아 있던 retained 본문도 함께 삭제 (다른 기기가 삭제된 항목을 되살리지 않도록)
-        mqttClient.publish(MQTT_BASE_TOPIC + 'w/' + id, '', { qos: 1, retain: true });
-        mqttClient.publish(MQTT_BASE_TOPIC + 'r/' + id, '', { qos: 1, retain: true });
-      } catch (e) {}
+    function mqttPublish(kind, id, item) {
+      if (!isMqttActive) return;
+      mqttPublishItem(kind, id, item);
+    }
+
+    function mqttPublishTombstone(id, onlyIdx) {
+      if (!id || !isMqttActive) return;
+      const body = JSON.stringify({ t: 'd', cli: CLIENT_INSTANCE_ID, ts: Date.now() });
+      for (let i = 0; i < mqttConnections.length; i++) {
+        if (typeof onlyIdx === 'number' && i !== onlyIdx) continue;
+        const conn = mqttConnections[i];
+        if (!conn || !conn.connected || !conn.client) continue;
+        const brokerState = mqttBrokerStateOf(i);
+        if (brokerState.dels.has(id)) continue; // 이 브로커는 이미 삭제표시 보관 중
+        try {
+          conn.client.publish(MQTT_BASE_TOPIC + 'd/' + id, body, { qos: 1, retain: true });
+          // 남아 있던 retained 본문도 함께 삭제 (다른 기기가 삭제된 항목을 되살리지 않도록)
+          conn.client.publish(MQTT_BASE_TOPIC + 'w/' + id, '', { qos: 1, retain: true });
+          conn.client.publish(MQTT_BASE_TOPIC + 'r/' + id, '', { qos: 1, retain: true });
+          brokerState.dels.add(id);
+          brokerState.ids.delete(id);
+        } catch (e) {}
+      }
     }
 
     function relayTombstones(ids) {
@@ -4293,12 +4385,16 @@
       return {
         mode: cloudSyncMode,
         mqttActive: isMqttActive,
-        mqttConnected: !!(mqttClient && mqttClient.connected),
-        broker: MQTT_BROKER_URLS[mqttBrokerIndex % MQTT_BROKER_URLS.length],
+        mqttConnected: mqttConnectedCount() > 0,
+        brokers: mqttConnections.map((c, i) => ({
+          url: MQTT_BROKER_URLS[i],
+          connected: !!(c && c.connected),
+          knownIds: c ? mqttBrokerStateOf(i).ids.size : 0,
+          knownDeletes: c ? mqttBrokerStateOf(i).dels.size : 0
+        })),
         relayActive: ntfyRelayStarted,
         weddings: weddings.length,
         records: allRecords.length,
-        published: mqttSeenIds.size,
         deleted: deletedIdsSet.size
       };
     };
@@ -4325,21 +4421,36 @@
 
     function mqttReconcileToBroker() {
       mqttReconcileTimer = null;
-      if (!isMqttActive || !mqttClient) return;
+      if (isCloudActive || !mqttAnyConnected()) return;
       consolidateWeddingsAndRecords();
-      // 서버(retained)에 아직 없는 내 기기 데이터만 보충 업로드
-      weddings.forEach((w) => {
-        if (!w || !w.id || isDummyTestWedding(w) || deletedIdsSet.has(w.id)) return;
-        if (mqttSeenIds.has(w.id)) return;
-        mqttPublish('w', w.id, w);
+      const now = Date.now();
+      const targets = [];
+      for (let i = 0; i < mqttConnections.length; i++) {
+        const conn = mqttConnections[i];
+        if (!conn || !conn.connected) continue;
+        // 접속 직후에는 retained(보관) 메시지가 도착할 시간을 줍니다.
+        if (conn.connectedAt && now - conn.connectedAt < 6000) continue;
+        targets.push(i);
+      }
+      if (targets.length === 0) return;
+
+      // 브로커마다 '아직 그 브로커에 없는 내 기기 데이터'만 보충 업로드
+      targets.forEach((idx) => {
+        const brokerState = mqttBrokerStateOf(idx);
+        weddings.forEach((w) => {
+          if (!w || !w.id || isDummyTestWedding(w) || deletedIdsSet.has(w.id)) return;
+          if (brokerState.ids.has(w.id)) return;
+          if (mqttPublishItem('w', w.id, w, idx) > 0) brokerState.ids.add(w.id);
+        });
+        allRecords.forEach((r) => {
+          if (!r || !r.id || isDummyTestRecord(r) || isStaticDemoRecord(r) || deletedIdsSet.has(r.id)) return;
+          if (brokerState.ids.has(r.id)) return;
+          if (mqttPublishItem('r', r.id, r, idx) > 0) brokerState.ids.add(r.id);
+        });
       });
-      allRecords.forEach((r) => {
-        if (!r || !r.id || isDummyTestRecord(r) || isStaticDemoRecord(r) || deletedIdsSet.has(r.id)) return;
-        if (mqttSeenIds.has(r.id)) return;
-        mqttPublish('r', r.id, r);
-      });
-      // 삭제 기록(묘비)도 함께 보관하여 다른 기기에서 되살아나지 않도록 함
-      Array.from(deletedIdsSet).slice(-120).forEach((id) => {
+
+      // 삭제 기록(묘비)도 두 브로커에 함께 보관하여 다른 기기에서 되살아나지 않도록 함
+      Array.from(deletedIdsSet).slice(-150).forEach((id) => {
         if (id) mqttPublishTombstone(id);
       });
     }
