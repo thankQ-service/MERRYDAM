@@ -794,7 +794,7 @@
                     <i class="fa-solid fa-pen-to-square text-[10px]"></i>
                     <span>예식정보 수정</span>
                   </button>
-                  <button type="button" onclick="openExcelUploadModal()" class="btn-tactile px-2.5 py-0.5 text-[11px] font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white flex items-center space-x-1 shadow-2xs">
+                  <button type="button" id="adminDeskExcelUploadBtn" onclick="openExcelUploadModal()" class="admin-excel-upload btn-tactile px-2.5 py-0.5 text-[11px] font-bold rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white flex items-center space-x-1 shadow-2xs">
                     <i class="fa-solid fa-file-arrow-up text-[10px]"></i>
                     <span>엑셀 장부 업로드</span>
                   </button>
@@ -1206,7 +1206,7 @@
 
             <!-- 접수 내역 탭 엑셀 장부 업로드 버튼 (관리자 전용) -->
             <button id="excelUploadListBtn" type="button" onclick="openExcelUploadModal()" 
-              class="btn-tactile inline-flex items-center space-x-1.5 px-3 sm:px-3.5 py-2 rounded-xl border border-emerald-400 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs whitespace-nowrap" 
+              class="admin-excel-upload hidden btn-tactile inline-flex items-center space-x-1.5 px-3 sm:px-3.5 py-2 rounded-xl border border-emerald-400 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-all shadow-xs whitespace-nowrap" 
               title="엑셀 장부 업로드 (관리자 전용 일괄 등록 및 복원)">
               <i class="fa-solid fa-file-arrow-up text-sm"></i>
               <span class="hidden sm:inline">엑셀 업로드</span>
@@ -2358,12 +2358,13 @@
     // 아래 객체에 채워 배포하면 PC·모바일·태블릿이 100% 실시간 연동됩니다.
     // ==============================================================
     const USER_FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+      apiKey: "AIzaSyCSUS-Abc_Rtxtxq6wYLhlsFxwA1erbBjk",
+      authDomain: "merrydam.firebaseapp.com",
+      projectId: "merrydam",
+      storageBucket: "merrydam.firebasestorage.app",
+      messagingSenderId: "640685534966",
+      appId: "1:640685534966:web:7279f60ff4180fe47086d7",
+      measurementId: "G-01YSQ6LMP2"
     };
 
     let db = null;
@@ -5206,6 +5207,7 @@
       // 신랑·신부 열람 모드에서는 접수 입력 폼(#receptionFormCard)과 관리자 전환 바를 무조건 완전히 숨김!
       if (currentUserRole !== 'admin' || isReadOnlyCoupleRole()) {
         bar?.classList.add('hidden');
+        document.querySelectorAll('.admin-excel-upload').forEach(el => el.classList.add('hidden'));
         lockNotice?.classList.add('hidden');
         if (formCard) {
           formCard.classList.add('hidden');
@@ -5402,6 +5404,8 @@
         coupleBanner?.classList.remove('hidden');
         resetBtn?.classList.add('hidden');
         excelUploadListBtn?.classList.add('hidden');
+        // 신랑·신부(비관리자) 화면에서는 엑셀 업로드 진입점을 전부 숨깁니다.
+        document.querySelectorAll('.admin-excel-upload').forEach(el => el.classList.add('hidden'));
         tableActionHeader?.classList.add('hidden');
 
         if (headerLockIcon) {
@@ -5435,6 +5439,7 @@
         coupleBanner?.classList.add('hidden');
         resetBtn?.classList.remove('hidden');
         excelUploadListBtn?.classList.remove('hidden');
+        document.querySelectorAll('.admin-excel-upload').forEach(el => el.classList.remove('hidden'));
         tableActionHeader?.classList.remove('hidden');
 
         if (headerLockIcon) {
@@ -7602,15 +7607,18 @@
     let lastUploadedExcelBuffer = null;
     let lastUploadedExcelFileName = '';
 
+    // 엑셀 업로드는 총괄 관리자 전용입니다. (신랑·신부 열람 화면에서는 버튼 자체를 숨기고, 함수도 즉시 차단)
+    function canUseExcelUpload() {
+      return !!(isMasterAdminSession && currentUserRole === 'admin');
+    }
+
     function openExcelUploadModal() {
       if (!activeWedding) {
         showToast('먼저 업로드할 예식에 입장해 주세요.', 'warning');
         return;
       }
-      if (!isMasterAdminSession || currentUserRole !== 'admin') {
-        requestPasswordAndExecute('엑셀 장부 업로드 권한 확인', () => {
-          openExcelUploadModal();
-        });
+      if (!canUseExcelUpload()) {
+        showToast('엑셀 업로드는 총괄 관리자만 사용할 수 있습니다.', 'warning');
         return;
       }
 
@@ -7691,6 +7699,7 @@
     }
 
     function triggerExcelUploadByType(modeType) {
+      if (!canUseExcelUpload()) { showToast('엑셀 업로드는 총괄 관리자만 사용할 수 있습니다.', 'warning'); return; }
       const sel = document.getElementById('excelUploadDefaultSide');
       if (sel) {
         sel.value = modeType;
@@ -7731,6 +7740,7 @@
     }
 
     function handleExcelFileSelect(e) {
+      if (!canUseExcelUpload()) { showToast('엑셀 업로드는 총괄 관리자만 사용할 수 있습니다.', 'warning'); return; }
       const files = e.target?.files;
       if (files && files.length > 0) {
         processUploadedExcelFile(files[0]);
@@ -7764,6 +7774,7 @@
     }
 
     function processUploadedExcelFile(file) {
+      if (!canUseExcelUpload()) { showToast('엑셀 업로드는 총괄 관리자만 사용할 수 있습니다.', 'warning'); return; }
       if (!file) return;
       if (typeof XLSX === 'undefined') {
         showToast('엑셀 분석 엔진을 불러오는 중입니다. 잠시 후 다시 시도해 주세요.', 'warning');
