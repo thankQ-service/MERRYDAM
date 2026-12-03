@@ -3993,14 +3993,14 @@
       }
     }
 
-    async function fetchAndApplySnapshotKey(key, forceFetch = false) {
+    async function fetchAndApplySnapshotKey(key, forceFetch = false, timeoutMs = 5500) {
       if (!key || typeof key !== 'string') return false;
       if (!forceFetch && processedSnapshotKeys.has(key)) return false;
       try {
         const res = await fetchWithTimeout(`https://bytebin.lucko.me/${encodeURIComponent(key)}?_cb=${Date.now()}`, {
           method: 'GET',
           headers: { 'Accept': 'application/json' }
-        }, 5500);
+        }, timeoutMs);
         if (res.ok) {
           const snap = await res.json();
           processedSnapshotKeys.add(key);
@@ -4161,7 +4161,7 @@
       } catch (e) {}
     }
 
-    async function parseAndApplyNtfyLines(text, force = false) {
+    async function parseAndApplyNtfyLines(text, force = false, timeoutMs = 5500) {
       if (!text) return;
       const lines = text.trim().split('\n').filter(Boolean);
       const latestKeyBySender = new Map();
@@ -4197,7 +4197,7 @@
       ]);
 
       for (const k of keysToMerge) {
-        await fetchAndApplySnapshotKey(k, force);
+        await fetchAndApplySnapshotKey(k, force, timeoutMs);
       }
     }
 
@@ -4218,12 +4218,52 @@
       }
     }
 
-    async function pullLatestFromAllClouds(force = false) {
+    // [대기 안전장치] 클라우드 응답이 없을 때 로그인 버튼이 '최신 예식 동기화 확인 중...' 상태로
+    // 멈춰 보이지 않도록, 어떤 작업이든 정해진 시간이 지나면 반드시 다음 단계로 넘어가게 제한합니다.
+    function withTimeoutGuard(taskPromise, timeoutMs, fallbackValue = null) {
+      return new Promise(resolve => {
+        let settled = false;
+        const finish = (value) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          resolve(value);
+        };
+        const timer = setTimeout(() => finish(fallbackValue), Math.max(0, timeoutMs));
+        Promise.resolve(taskPromise).then(finish, () => finish(fallbackValue));
+      });
+    }
+
+    // 짧은 간격으로 목록을 다시 확인하고, 제한 시간 안에 찾으면 즉시 결과를 돌려줍니다.
+    function waitForWeddingMatch(checkFn, timeoutMs, intervalMs = 150) {
+      return new Promise(resolve => {
+        const startedAt = Date.now();
+        const tick = () => {
+          let found = null;
+          try { found = checkFn(); } catch (e) { found = null; }
+          if (found) return resolve(found);
+          if (Date.now() - startedAt >= timeoutMs) return resolve(null);
+          setTimeout(tick, intervalMs);
+        };
+        tick();
+      });
+    }
+
+    async function pullLatestFromAllClouds(force = false, options = {}) {
       if (isMqttActive) return; // MQTT 실시간 채널이 정상이면 ntfy 폴링 생략
+      // options.budgetMs: 이번 동기화에 쓸 최대 시간(ms). 0이거나 없으면 기존처럼 제한 없이 동작
+      const budgetMs = Number(options.budgetMs) || 0;
+      const deadline = budgetMs > 0 ? Date.now() + budgetMs : 0;
+      const timeLeft = (ms) => deadline ? Math.max(300, Math.min(ms, deadline - Date.now())) : ms;
       if (isCloudActive) {
         // Firebase Firestore가 활성화된 경우 onSnapshot이 실시간 동기화를 처리하므로 불필요한 외부 폴링 생략
-        if (force) {
-          await syncLocalDataToCloud();
+        // · 읽기만 필요한 호출(options.skipLocalUpload: 로그인 비밀번호 확인 등)은 로컬→클라우드 업로드를 건너뜁니다.
+        if (force && !options.skipLocalUpload) {
+          if (deadline) {
+            await withTimeoutGuard(syncLocalDataToCloud(), timeLeft(1200), null);
+          } else {
+            await syncLocalDataToCloud();
+          }
         }
         return;
       }
@@ -4237,18 +4277,18 @@
 
       try {
         if (globalSyncBlobId) {
-          await fetchAndApplySnapshotKey(globalSyncBlobId, force);
+          await fetchAndApplySnapshotKey(globalSyncBlobId, force, timeLeft(5500));
         }
 
         const sinceParam = (force || lastSeenServerTime === 0) ? '24h' : String(lastSeenServerTime);
         const streamRes = await fetchWithTimeout(
           `https://ntfy.sh/${GLOBAL_SYNC_TOPIC}/json?poll=1&since=${sinceParam}&_cb=${Date.now()}`,
           { cache: 'no-store' },
-          5500
+          timeLeft(5500)
         );
         if (streamRes.ok) {
           const text = await streamRes.text();
-          await parseAndApplyNtfyLines(text, force);
+          await parseAndApplyNtfyLines(text, force, timeLeft(5500));
           if (cloudSyncMode !== 'firestore') {
             setCloudBadgeState('relay');
           }
@@ -5414,28 +5454,36 @@
 
       let { matchedWedding, matchedRole } = findMatchingWedding();
 
-      // 다른 PC나 모바일에서 방금 생성한 예식일 수 있으므로, 클라우드 동기화 및 피어 요청 후 재확인
+      // 다른 PC나 모바일에서 방금 생성한 예식일 수 있으므로 클라우드에 한 번 더 확인하되,
+      // 응답이 없을 때 버튼이 계속 잠겨 있지 않도록 전체 대기를 약 3초 이내로 제한합니다.
       if (!matchedWedding) {
         if (submitBtn) submitBtn.disabled = true;
         if (submitBtnText) submitBtnText.innerText = '최신 예식 동기화 확인 중...';
 
-        await applyUrlSharedWeddingParams();
-        await requestPeerSyncSignal();
-        await pullLatestFromAllClouds(true);
-        let retryResult = findMatchingWedding();
-        matchedWedding = retryResult.matchedWedding;
-        matchedRole = retryResult.matchedRole;
-
-        if (!matchedWedding) {
-          await new Promise(r => setTimeout(r, 900));
-          await pullLatestFromAllClouds(true);
-          retryResult = findMatchingWedding();
-          matchedWedding = retryResult.matchedWedding;
-          matchedRole = retryResult.matchedRole;
+        try {
+          // 실시간 채널(Firestore·MQTT)이 이미 살아 있으면 예식 목록이 최신이므로 네트워크 대기 없이 바로 판정
+          const hasRealtimeChannel = isCloudActive || isMqttActive;
+          if (!hasRealtimeChannel) {
+            await withTimeoutGuard((async () => {
+              try { await applyUrlSharedWeddingParams(); } catch (e) {}
+              try { await requestPeerSyncSignal(); } catch (e) {}
+              try { await pullLatestFromAllClouds(true, { budgetMs: 2000, skipLocalUpload: true }); } catch (e) {}
+            })(), 2400, null);
+          }
+          // 방금 도착한 예식이 있을 수 있으므로 짧게만 재확인 (목록이 비어 있으면 첫 수신을 조금 더 기다림)
+          const graceMs = hasRealtimeChannel ? (weddings.length > 0 ? 900 : 2500) : 400;
+          const foundMatch = await waitForWeddingMatch(() => {
+            const r = findMatchingWedding();
+            return r.matchedWedding ? r : null;
+          }, graceMs);
+          if (foundMatch) {
+            matchedWedding = foundMatch.matchedWedding;
+            matchedRole = foundMatch.matchedRole;
+          }
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+          if (submitBtnText) submitBtnText.innerText = '접수대 입장하기';
         }
-
-        if (submitBtn) submitBtn.disabled = false;
-        if (submitBtnText) submitBtnText.innerText = '접수대 입장하기';
       }
 
       if (matchedWedding) {
