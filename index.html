@@ -7048,7 +7048,12 @@
     }
 
     function mdSkeletonShouldShow() {
-      return !skeletonFirstSnapshotDone && !!activeWedding && !mdGateLocked();
+      if (skeletonFirstSnapshotDone) return false;
+      if (!activeWedding || mdGateLocked()) return false;
+      // 이미 보여줄 접수 내역이 있으면(기기 캐시·로컬 백업) 빈 화면이 아니므로 가리지 않는다.
+      // 현장에서 재접속한 직원이 장부를 곧바로 볼 수 있게 하기 위함.
+      if (Array.isArray(records) && records.length > 0) return false;
+      return true;
     }
 
     function mdSkeletonSyncView() {
