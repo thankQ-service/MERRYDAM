@@ -178,6 +178,174 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
+
+    /* ============================================================
+       UI 폴리시 (2026-12-03)
+       1) 제목 자간 -0.03em  2) 본문 행간 1.70
+       3) 스켈레톤 로딩 UI        4) Ease-Out 감속 곡선
+       — 레이아웃·기능은 그대로 두고 시각 표현만 다듬습니다.
+       ============================================================ */
+    :root {
+      --md-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --md-dur-fast: 160ms;
+      --md-dur-base: 240ms;
+      --md-dur-slow: 360ms;
+      --md-tracking-title: -0.03em;
+      line-height: 1.70;
+    }
+
+    /* 1) 제목 자간 통일 (-0.03em) */
+    h1, h2, h3, h4, h5, h6,
+    .wedding-title,
+    .md-title {
+      letter-spacing: var(--md-tracking-title) !important;
+    }
+
+    /* 2) 본문 행간 (1.70) — Tailwind preflight(1.5)보다 우선하도록 명시 */
+    html body,
+    body {
+      line-height: 1.70;
+    }
+    p, li, dd, dt, blockquote, figcaption,
+    .md-body {
+      line-height: 1.70;
+    }
+    /* 컴팩트 유지 구역: 숫자·배지·버튼·입력창·표 헤더는 기존 높이감 그대로 */
+    html button, html input, html select, html textarea, html label,
+    html thead th,
+    html .font-mono, html .tabular-nums,
+    [class*="text-[10px]"], [class*="text-[11px]"], [class*="text-[12px]"] {
+      line-height: 1.5;
+    }
+
+    /* 4) Ease-Out 감속 곡선 — 트랜지션 체감 속도 통일 */
+    button, a, input, select, textarea, summary, [role="button"],
+    .btn-tactile, .side-btn, .amount-btn, .filter-tab-btn,
+    [class*="transition"] {
+      transition-timing-function: var(--md-ease-out) !important;
+    }
+    .btn-tactile {
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn-tactile:active {
+      transform: scale(0.972);
+      transition-duration: 90ms !important;
+    }
+
+    @keyframes mdFadeRise {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes mdModalIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes mdBackdropIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes mdRowIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to   { opacity: 1; transform: none; }
+    }
+    @keyframes mdShimmer {
+      from { transform: translateX(-100%); }
+      to   { transform: translateX(100%); }
+    }
+
+    .md-content-in { animation: mdFadeRise var(--md-dur-slow) var(--md-ease-out) both; }
+    .md-tab-in     { animation: mdFadeRise 300ms var(--md-ease-out) both; }
+    .md-row-in     { animation: mdRowIn 300ms var(--md-ease-out) both; animation-delay: calc(var(--md-i, 0) * 22ms); }
+
+    /* 모달 열림: 딤 + 패널이 부드럽게 떠오름 (Ease-Out) */
+    #newWeddingModal:not(.hidden),
+    #editWeddingModal:not(.hidden),
+    #coupleWelcomeModal:not(.hidden),
+    #adminCenterModal:not(.hidden),
+    #editModal:not(.hidden),
+    #passwordModal:not(.hidden),
+    #confirmModal:not(.hidden) {
+      animation: mdBackdropIn var(--md-dur-base) var(--md-ease-out) both;
+    }
+    #newWeddingModal:not(.hidden) > div,
+    #editWeddingModal:not(.hidden) > div,
+    #coupleWelcomeModal:not(.hidden) > div,
+    #adminCenterModal:not(.hidden) > div,
+    #editModal:not(.hidden) > div,
+    #passwordModal:not(.hidden) > div,
+    #confirmModal:not(.hidden) > div {
+      animation: mdModalIn var(--md-dur-slow) var(--md-ease-out) both;
+    }
+    /* 모달 닫힘 (Ease-Out) */
+    .md-modal-closing {
+      opacity: 0 !important;
+      pointer-events: none;
+      transition: opacity var(--md-dur-fast) var(--md-ease-out) !important;
+    }
+    .md-modal-closing > div {
+      transform: translateY(10px) scale(0.99);
+      opacity: .4;
+      transition: transform var(--md-dur-fast) var(--md-ease-out), opacity var(--md-dur-fast) var(--md-ease-out);
+    }
+
+    /* 3) 스켈레톤 로딩 UI */
+    body.md-skeleton-active #sectionHome,
+    body.md-skeleton-active #sectionList,
+    body.md-skeleton-active #sectionStats {
+      display: none !important;
+    }
+    #appSkeleton { animation: mdFadeRise 200ms var(--md-ease-out) both; }
+    .sk {
+      position: relative;
+      overflow: hidden;
+      display: block;
+      background: linear-gradient(180deg, #F3EDE4 0%, #EDE5D9 100%);
+      border-radius: 10px;
+    }
+    .sk::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.85) 50%, rgba(255,255,255,0) 100%);
+      animation: mdShimmer 1.4s linear infinite;
+    }
+    .sk-card {
+      background: #FFFFFF;
+      border: 1px solid #EFE2D2;
+      border-radius: 1.5rem;
+      box-shadow: 0 10px 30px -4px rgba(180, 140, 80, 0.06);
+    }
+    .sk-line { height: 12px; border-radius: 999px; }
+    .sk-pill { height: 22px; border-radius: 999px; }
+    .sk-box  { border-radius: 1rem; }
+    .sk-icon { width: 36px; height: 36px; border-radius: 14px; }
+    .sk-table-row {
+      display: grid;
+      grid-template-columns: 52px 68px 1fr 96px 72px;
+      gap: 12px;
+      align-items: center;
+      padding: 14px 16px;
+      border-top: 1px solid #F3ECE2;
+    }
+    @media (max-width: 639px) {
+      .sk-table-row { grid-template-columns: 40px 56px 1fr 72px; padding: 12px 10px; }
+      .sk-table-row > :nth-child(5) { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sk::after, #appSkeleton, .md-content-in, .md-tab-in, .md-row-in,
+      #newWeddingModal:not(.hidden), #editWeddingModal:not(.hidden), #coupleWelcomeModal:not(.hidden),
+      #adminCenterModal:not(.hidden), #editModal:not(.hidden), #passwordModal:not(.hidden), #confirmModal:not(.hidden),
+      #newWeddingModal:not(.hidden) > div, #editWeddingModal:not(.hidden) > div, #coupleWelcomeModal:not(.hidden) > div,
+      #adminCenterModal:not(.hidden) > div, #editModal:not(.hidden) > div, #passwordModal:not(.hidden) > div, #confirmModal:not(.hidden) > div {
+        animation: none !important;
+      }
+      button, a, input, select, textarea, [class*="transition"] { transition-duration: 1ms !important; }
+    }
+    @media print {
+      #appSkeleton { display: none !important; }
+    }
   </style>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
@@ -683,6 +851,197 @@
   <!-- 3. 메인 컨텐츠 영역                                             -->
   <!-- ============================================================== -->
   <main class="flex-grow max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 pt-5 pb-12">
+
+    <!-- 초기 로딩 스켈레톤 (Firestore 예식·축의금 첫 수신까지 표시) -->
+    <div id="appSkeleton" class="hidden space-y-5" aria-hidden="true" aria-busy="true">
+      <!-- 홈(축의 접수·현황) 스켈레톤 -->
+      <div id="skeletonHomeView" class="space-y-5">
+        <div class="sk-card p-5 sm:p-7">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-3 w-full">
+              <div class="flex flex-wrap gap-2">
+                <div class="sk sk-pill w-40"></div>
+                <div class="sk sk-pill w-24"></div>
+              </div>
+              <div class="sk sk-line w-3/4 h-6"></div>
+              <div class="sk sk-line w-full"></div>
+              <div class="sk sk-line w-2/3"></div>
+            </div>
+            <div class="flex gap-2 flex-shrink-0">
+              <div class="sk sk-box w-28 h-11"></div>
+              <div class="sk sk-box w-28 h-11"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="sk-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-pill w-20"></div>
+              <div class="sk sk-icon"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-1/2 mt-3"></div>
+          </div>
+          <div class="sk-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-pill w-20"></div>
+              <div class="sk sk-icon"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-1/2 mt-3"></div>
+          </div>
+          <div class="sk-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-pill w-20"></div>
+              <div class="sk sk-icon"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-1/2 mt-3"></div>
+          </div>
+          <div class="sk-card p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-pill w-20"></div>
+              <div class="sk sk-icon"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-1/2 mt-3"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div class="lg:col-span-8 sk-card p-5 sm:p-7 space-y-6">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-pill w-28"></div>
+              <div class="sk sk-pill w-20"></div>
+            </div>
+            <div class="grid grid-cols-3 gap-3">
+              <div class="sk sk-box h-24"></div>
+              <div class="sk sk-box h-24"></div>
+              <div class="sk sk-box h-24"></div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="space-y-2">
+                <div class="sk sk-line w-24"></div>
+                <div class="sk sk-box h-12"></div>
+              </div>
+              <div class="space-y-2">
+                <div class="sk sk-line w-20"></div>
+                <div class="sk sk-box h-12"></div>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="sk sk-line w-28"></div>
+              <div class="flex flex-wrap gap-2">
+                <div class="sk sk-box w-16 h-10"></div>
+                <div class="sk sk-box w-16 h-10"></div>
+                <div class="sk sk-box w-16 h-10"></div>
+                <div class="sk sk-box w-16 h-10"></div>
+                <div class="sk sk-box w-16 h-10"></div>
+                <div class="sk sk-box w-16 h-10"></div>
+                <div class="sk sk-box w-16 h-10"></div>
+                <div class="sk sk-box w-16 h-10"></div>
+              </div>
+            </div>
+            <div class="sk sk-box h-14"></div>
+          </div>
+          <div class="lg:col-span-4 space-y-5">
+            <div class="sk-card p-5 space-y-3">
+              <div class="sk sk-line w-32 h-5"></div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="sk sk-box h-16"></div>
+                <div class="sk sk-box h-16"></div>
+              </div>
+              <div class="sk sk-box h-14"></div>
+            </div>
+            <div class="sk-card p-5 space-y-2.5">
+              <div class="sk sk-line w-40"></div>
+              <div class="sk sk-box h-11"></div>
+              <div class="sk sk-box h-11"></div>
+              <div class="sk sk-box h-11"></div>
+              <div class="sk sk-box h-11"></div>
+              <div class="sk sk-box h-11"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 접수 내역 스켈레톤 -->
+      <div id="skeletonListView" class="hidden space-y-5">
+        <div class="sk-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
+            <div class="sk sk-box h-10 w-full sm:w-72"></div>
+            <div class="flex flex-wrap gap-2">
+              <div class="sk sk-box h-10 w-24"></div>
+              <div class="sk sk-box h-10 w-24"></div>
+              <div class="sk sk-box h-10 w-16"></div>
+            </div>
+          </div>
+          <div class="sk sk-box h-10 w-full"></div>
+        </div>
+        <div class="sk-card overflow-hidden px-0 py-2">
+          <div class="sk-table-row" style="border-top:0">
+            <div class="sk sk-line w-8 mx-auto"></div>
+            <div class="sk sk-line w-12 mx-auto"></div>
+            <div class="sk sk-line w-24"></div>
+            <div class="sk sk-line w-16 ml-auto"></div>
+            <div class="sk sk-line w-12 mx-auto"></div>
+          </div>
+          <div class="sk-table-row"><div class="sk sk-line w-8 mx-auto"></div><div class="sk sk-line w-12 mx-auto"></div><div class="sk sk-line w-20"></div><div class="sk sk-line w-16 ml-auto"></div><div class="sk sk-line w-12 mx-auto"></div></div>
+          <div class="sk-table-row"><div class="sk sk-line w-8 mx-auto"></div><div class="sk sk-line w-12 mx-auto"></div><div class="sk sk-line w-24"></div><div class="sk sk-line w-16 ml-auto"></div><div class="sk sk-line w-12 mx-auto"></div></div>
+          <div class="sk-table-row"><div class="sk sk-line w-8 mx-auto"></div><div class="sk sk-line w-12 mx-auto"></div><div class="sk sk-line w-16"></div><div class="sk sk-line w-16 ml-auto"></div><div class="sk sk-line w-12 mx-auto"></div></div>
+          <div class="sk-table-row"><div class="sk sk-line w-8 mx-auto"></div><div class="sk sk-line w-12 mx-auto"></div><div class="sk sk-line w-24"></div><div class="sk sk-line w-16 ml-auto"></div><div class="sk sk-line w-12 mx-auto"></div></div>
+          <div class="sk-table-row"><div class="sk sk-line w-8 mx-auto"></div><div class="sk sk-line w-12 mx-auto"></div><div class="sk sk-line w-20"></div><div class="sk sk-line w-16 ml-auto"></div><div class="sk sk-line w-12 mx-auto"></div></div>
+          <div class="sk-table-row"><div class="sk sk-line w-8 mx-auto"></div><div class="sk sk-line w-12 mx-auto"></div><div class="sk sk-line w-24"></div><div class="sk sk-line w-16 ml-auto"></div><div class="sk sk-line w-12 mx-auto"></div></div>
+          <div class="sk-table-row"><div class="sk sk-line w-8 mx-auto"></div><div class="sk sk-line w-12 mx-auto"></div><div class="sk sk-line w-16"></div><div class="sk sk-line w-16 ml-auto"></div><div class="sk sk-line w-12 mx-auto"></div></div>
+        </div>
+      </div>
+
+      <!-- 실시간 통계 스켈레톤 -->
+      <div id="skeletonStatsView" class="hidden space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="sk-card p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-line w-20"></div>
+              <div class="sk sk-box w-8 h-8"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-2/3 mt-3"></div>
+          </div>
+          <div class="sk-card p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-line w-20"></div>
+              <div class="sk sk-box w-8 h-8"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-2/3 mt-3"></div>
+          </div>
+          <div class="sk-card p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-line w-20"></div>
+              <div class="sk sk-box w-8 h-8"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-2/3 mt-3"></div>
+          </div>
+          <div class="sk-card p-4 sm:p-5">
+            <div class="flex items-center justify-between">
+              <div class="sk sk-line w-20"></div>
+              <div class="sk sk-box w-8 h-8"></div>
+            </div>
+            <div class="sk sk-line w-3/4 h-7 mt-4"></div>
+            <div class="sk sk-line w-2/3 mt-3"></div>
+          </div>
+        </div>
+        <div class="sk-card p-5 sm:p-6">
+          <div class="flex items-center justify-between">
+            <div class="sk sk-line w-48 h-5"></div>
+            <div class="sk sk-line w-16"></div>
+          </div>
+          <div class="sk sk-box w-full mt-4" style="height:260px"></div>
+        </div>
+      </div>
+    </div>
 
     <!-- TAB 1: 축의 접수 (관리자) / 축의 현황 대시보드 (신랑·신부) -->
     <section id="sectionHome" class="space-y-6">
@@ -2412,6 +2771,14 @@
     let cloudDiagnosticDetail = '클라우드 실시간 연동 초기화 중...';
     let hasInitialWeddingsSnap = false;
     let hasInitialRecordsSnap = false;
+
+    // ── UI 폴리시: 초기 로딩 스켈레톤 상태 ──
+    let skeletonFirstSnapshotDone = false;  // 예식·접수내역 첫 스냅샷(또는 로컬 모드 확정) 완료
+    let skeletonPhase = 'idle';             // idle | showing | hiding
+    let mdSkeletonShownAt = 0;
+    let mdSkeletonShowTimer = null;
+    let mdSkeletonHideTimer = null;
+    let mdRowsAnimated = false;             // 목록·최근내역 첫 등장 애니메이션 1회 실행
     let cloudAuthPromise = null;
     let unsubscribeWeddings = null;
     let unsubscribeRecords = null;
@@ -3157,6 +3524,12 @@
         cloudSyncMode = 'relay';
         cloudDiagnosticDetail = '현재 Firebase 설정이 연결되지 않아 보조 실시간 릴레이로 동작 중입니다. 아래 [Firebase 설정 입력/확인] 또는 코드 상단 USER_FIREBASE_CONFIG에 본인 Firebase 설정을 입력하면 PC·모바일·태블릿이 초고속 DB로 영구 연동됩니다.';
         setCloudBadgeState('relay', '실시간 릴레이 연동 중');
+      }
+
+      // 클라우드가 없으면 기다릴 데이터도 없으므로 스켈레톤을 바로 해제
+      if (!skeletonFirstSnapshotDone) {
+        skeletonFirstSnapshotDone = true;
+        mdSkeletonHide(true);
       }
     }
 
@@ -4762,6 +5135,7 @@
           sortWeddingsByRecent();
           saveLocalBackup();
           renderAdminWeddingsList();
+          mdSkeletonCheckReady();
 
           if (activeWedding) {
             const updatedActive = weddings.find(w => w.id === activeWedding.id);
@@ -4839,6 +5213,7 @@
           if (activeWedding) {
             filterRecordsForActiveWedding();
           }
+          mdSkeletonCheckReady();
         }, (snapErr) => {
           console.warn('Firestore records snapshot error:', snapErr);
           const msg = snapErr?.code === 'permission-denied'
@@ -5140,7 +5515,7 @@
     }
 
     function closeCoupleWelcomeModal() {
-      document.getElementById('coupleWelcomeModal')?.classList.add('hidden');
+      mdCloseModalAnimated('coupleWelcomeModal');
     }
 
     function closeCoupleWelcomeModalAndDownload() {
@@ -5189,6 +5564,7 @@
         document.getElementById('pdfExportModal')?.classList.add('hidden');
       }
 
+      mdSkeletonHide(true);
       document.getElementById('gateLockScreen')?.classList.remove('hidden');
       const passInput = document.getElementById('gateDirectPassInput');
       if (passInput) passInput.value = '';
@@ -5364,6 +5740,9 @@
       setListFilter(currentFilter);
       if (currentTab === 'stats') renderCharts();
       updateAdminSharePreview();
+
+      // Firestore 첫 데이터가 아직이면 빈 화면 대신 스켈레톤 표시
+      if (!skeletonFirstSnapshotDone) mdSkeletonShow();
     }
 
     function applyRolePermissionsUI() {
@@ -5707,7 +6086,7 @@
 
     function closePasswordModal() {
       pendingAuthCallback = null;
-      document.getElementById('passwordModal')?.classList.add('hidden');
+      mdCloseModalAnimated('passwordModal');
     }
 
     function submitPasswordModal() {
@@ -5771,7 +6150,7 @@
     }
 
     function closeAdminCenterModal() {
-      document.getElementById('adminCenterModal')?.classList.add('hidden');
+      mdCloseModalAnimated('adminCenterModal');
     }
 
     function enterSelectedWeddingFromAdminFooter() {
@@ -5794,6 +6173,7 @@
       sessionStorage.removeItem('merrydam_user_role');
       sessionStorage.removeItem('merrydam_admin_desk_side');
       document.getElementById('adminCenterModal')?.classList.add('hidden');
+      mdSkeletonHide(true);
       document.getElementById('gateLockScreen')?.classList.remove('hidden');
       const passInput = document.getElementById('gateDirectPassInput');
       if (passInput) passInput.value = '';
@@ -5891,6 +6271,20 @@
       if (!listEl) return;
 
       if (weddings.length === 0) {
+        if (!skeletonFirstSnapshotDone) {
+          // 예식 목록 첫 수신 전: 빈 문구 대신 스켈레톤 카드
+          listEl.innerHTML = `<div class="space-y-2" aria-hidden="true">` +
+            Array.from({ length: 3 }).map(() => `
+              <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/70 flex items-center justify-between gap-3">
+                <div class="space-y-2 flex-1">
+                  <div class="sk sk-line w-3/4 h-4"></div>
+                  <div class="sk sk-line w-1/2"></div>
+                </div>
+                <div class="sk sk-box w-20 h-8"></div>
+              </div>`).join('') +
+            `</div>`;
+          return;
+        }
         listEl.innerHTML = `<div class="text-xs text-stone-400 py-3 text-center">등록된 예식이 없습니다.</div>`;
         return;
       }
@@ -6124,7 +6518,7 @@
     }
 
     function closeNewWeddingModal() {
-      document.getElementById('newWeddingModal')?.classList.add('hidden');
+      mdCloseModalAnimated('newWeddingModal');
     }
 
     async function handleNewWeddingSubmit(e) {
@@ -6285,7 +6679,7 @@
     }
 
     function closeEditWeddingModal() {
-      document.getElementById('editWeddingModal')?.classList.add('hidden');
+      mdCloseModalAnimated('editWeddingModal');
     }
 
     async function handleEditWeddingSubmit(e) {
@@ -6644,6 +7038,103 @@
     // ==============================================================
     // 탭 전환, 요약 렌더링, 리스트 필터링 및 수정/삭제
     // ==============================================================
+    // ==============================================================
+    // [UI 폴리시] 초기 로딩 스켈레톤 · 화면 전환 애니메이션
+    // ==============================================================
+    function mdGateLocked() {
+      const gate = document.getElementById('gateLockScreen');
+      return gate ? !gate.classList.contains('hidden') : false;
+    }
+
+    function mdSkeletonShouldShow() {
+      return !skeletonFirstSnapshotDone && !!activeWedding && !mdGateLocked();
+    }
+
+    function mdSkeletonSyncView() {
+      const views = { home: 'skeletonHomeView', list: 'skeletonListView', stats: 'skeletonStatsView' };
+      Object.keys(views).forEach(key => {
+        const el = document.getElementById(views[key]);
+        if (el) el.classList.toggle('hidden', currentTab !== key);
+      });
+    }
+
+    function mdSkeletonShow() {
+      const el = document.getElementById('appSkeleton');
+      if (!el || skeletonPhase === 'showing' || !mdSkeletonShouldShow()) return;
+      skeletonPhase = 'showing';
+      mdSkeletonShownAt = Date.now();
+      if (mdSkeletonHideTimer) { clearTimeout(mdSkeletonHideTimer); mdSkeletonHideTimer = null; }
+      el.classList.remove('hidden');
+      document.body.classList.add('md-skeleton-active');
+      mdSkeletonSyncView();
+      // 안전장치: 네트워크가 막혀도 6초 뒤에는 실제 화면으로 복귀
+      if (mdSkeletonShowTimer) clearTimeout(mdSkeletonShowTimer);
+      mdSkeletonShowTimer = setTimeout(() => {
+        if (!skeletonFirstSnapshotDone) {
+          skeletonFirstSnapshotDone = true;
+          mdSkeletonHide();
+        }
+      }, 6000);
+    }
+
+    function mdSkeletonHide(immediate) {
+      const el = document.getElementById('appSkeleton');
+      if (mdSkeletonShowTimer) { clearTimeout(mdSkeletonShowTimer); mdSkeletonShowTimer = null; }
+      if (!el) {
+        document.body.classList.remove('md-skeleton-active');
+        skeletonPhase = 'idle';
+        return;
+      }
+      if (skeletonPhase !== 'showing') return;
+      skeletonPhase = 'hiding';
+      // 최소 표시 시간(깜빡임 방지) 후 실제 화면으로 전환
+      const wait = immediate ? 0 : Math.max(0, 220 - (Date.now() - mdSkeletonShownAt));
+      if (mdSkeletonHideTimer) clearTimeout(mdSkeletonHideTimer);
+      mdSkeletonHideTimer = setTimeout(() => {
+        el.classList.add('hidden');
+        document.body.classList.remove('md-skeleton-active');
+        skeletonPhase = 'idle';
+        mdRowsAnimated = true;   // 로딩 중 만들어진 행은 다시 튀어 오르지 않게
+        mdAnimateContentIn();
+      }, wait);
+    }
+
+    function mdSkeletonCheckReady() {
+      if (!hasInitialWeddingsSnap || !hasInitialRecordsSnap) return;
+      if (skeletonFirstSnapshotDone) return;
+      skeletonFirstSnapshotDone = true;
+      mdSkeletonHide();
+    }
+
+    function mdAnimateContentIn() {
+      ['sectionHome', 'sectionList', 'sectionStats'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el || el.classList.contains('hidden')) return;
+        el.classList.remove('md-content-in');
+        void el.offsetWidth;
+        el.classList.add('md-content-in');
+        setTimeout(() => el.classList.remove('md-content-in'), 440);
+      });
+    }
+
+    function mdMarkRowsAnimated() {
+      if (mdRowsAnimated) return;
+      if (document.body.classList.contains('md-skeleton-active')) return;
+      if (!activeWedding) return;
+      mdRowsAnimated = true;
+    }
+
+    // 모달 닫힘도 Ease-Out으로 부드럽게
+    function mdCloseModalAnimated(id) {
+      const modal = document.getElementById(id);
+      if (!modal || modal.classList.contains('hidden')) return;
+      modal.classList.add('md-modal-closing');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+        modal.classList.remove('md-modal-closing');
+      }, 160);
+    }
+
     function switchTab(tab) {
       currentTab = tab;
       const sections = {
@@ -6673,6 +7164,18 @@
 
       if (tab === 'list') renderListTable();
       if (tab === 'stats') renderCharts();
+
+      // 스켈레톤이 떠 있는 동안 탭을 바꾸면 스켈레톤 모양도 함께 전환
+      if (skeletonPhase === 'showing') mdSkeletonSyncView();
+
+      // 탭 전환: Ease-Out 페이드-업
+      const activeSection = sections[tab];
+      if (activeSection) {
+        activeSection.classList.remove('md-tab-in');
+        void activeSection.offsetWidth;
+        activeSection.classList.add('md-tab-in');
+        setTimeout(() => activeSection.classList.remove('md-tab-in'), 380);
+      }
     }
 
     function renderApp() {
@@ -6681,6 +7184,7 @@
       if (currentTab === 'stats') {
         renderCharts();
       }
+      mdMarkRowsAnimated();
     }
 
     function renderSummaryAndRecent() {
@@ -6815,7 +7319,8 @@
               아직 접수된 축의 내역이 없습니다.
             </div>`;
         } else {
-          recentEl.innerHTML = recentFive.map(r => {
+          const recentAnim = mdRowsAnimated ? '' : ' md-row-in';
+          recentEl.innerHTML = recentFive.map((r, idx) => {
             const sideBadge = r.side === 'groom'
               ? '<span class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-blue-50 text-wedding-groom border border-blue-200">신랑측</span>'
               : (r.side === 'bride'
@@ -6828,7 +7333,7 @@
               : '식권 미지급';
 
             return `
-              <div class="flex items-center justify-between p-2.5 rounded-2xl bg-stone-50/80 border border-stone-200/70 text-xs">
+              <div class="flex items-center justify-between p-2.5 rounded-2xl bg-stone-50/80 border border-stone-200/70 text-xs${recentAnim}" style="--md-i:${Math.min(idx, 6)}">
                 <div class="flex items-center space-x-2 min-w-0">
                   <span class="font-mono font-bold text-stone-400">#${String(r.envelopeNum).padStart(3, '0')}</span>
                   ${sideBadge}
@@ -6927,7 +7432,8 @@
       emptyState?.classList.add('hidden');
       const isCouple = isReadOnlyCoupleRole() || currentUserRole !== 'admin';
 
-      tbody.innerHTML = filtered.map(r => {
+      const rowAnim = mdRowsAnimated ? '' : ' md-row-in';
+      tbody.innerHTML = filtered.map((r, idx) => {
         const sideBadge = r.side === 'groom'
           ? '<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-50 text-wedding-groom border border-blue-200 whitespace-nowrap">신랑측</span>'
           : (r.side === 'bride'
@@ -6960,7 +7466,7 @@
              </td>`;
 
         return `
-          <tr class="hover:bg-amber-50/30 transition-colors whitespace-nowrap">
+          <tr class="hover:bg-amber-50/30 transition-colors whitespace-nowrap${rowAnim}" style="--md-i:${Math.min(idx, 10)}">
             <td class="py-3 px-4 sm:px-6 text-center font-mono font-bold text-stone-600">#${String(r.envelopeNum).padStart(3, '0')}</td>
             <td class="py-3 px-4 text-center">${sideBadge}</td>
             <td class="py-3 px-4 sm:px-6 font-bold text-stone-900">${escapeHtml(r.guestName)}</td>
@@ -6992,7 +7498,7 @@
     }
 
     function closeEditModal() {
-      document.getElementById('editModal')?.classList.add('hidden');
+      mdCloseModalAnimated('editModal');
     }
 
     async function handleEditSubmit(e) {
