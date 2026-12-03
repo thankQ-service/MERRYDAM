@@ -206,7 +206,9 @@
     body {
       line-height: 1.70;
     }
-    p, li, dd, dt, blockquote, figcaption,
+    /* p[class]는 Tailwind .text-xs/.leading-* (클래스 1개)보다 우선하도록 특이도를 올려
+       안내 문구가 실제로 1.70 행간을 유지하게 한다. */
+    p, p[class], li, dd, dt, blockquote, figcaption,
     .md-body {
       line-height: 1.70;
     }
