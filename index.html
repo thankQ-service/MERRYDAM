@@ -3288,7 +3288,8 @@
         }
 
         // 레코드에 예식 정보(weddingMeta)가 함께 전송되었는데 현재 기기에 해당 예식이 아직 없다면 즉시 예식 생성
-        if (!validWeddingMap.has(r.weddingId) && r.weddingMeta && r.weddingMeta.id && !deletedIdsSet.has(r.weddingMeta.id)) {
+        // (삭제한 예식은 weddingMeta로도 절대 되살리지 않습니다)
+        if (!validWeddingMap.has(r.weddingId) && !deletedIdsSet.has(r.weddingId) && r.weddingMeta && r.weddingMeta.id && !deletedIdsSet.has(r.weddingMeta.id)) {
           const metaW = r.weddingMeta;
           const sameCoupleW = weddings.find(w =>
             String(w.groomName || '').trim() === String(metaW.groomName || '').trim() &&
@@ -3326,6 +3327,12 @@
 
       // 4. 돈과 직결된 축의금 내역 중복 자동 제거 및 봉투번호 충돌 자동 보정
       deduplicateAndNormalizeRecords();
+
+      // 5. 최종 안전장치: 어떤 경로(weddingMeta·릴레이·기기 로컬 사본)로 들어왔든 삭제 목록의 예식은 남기지 않습니다.
+      if (deletedIdsSet.size > 0) {
+        weddings = weddings.filter(w => w && w.id && !deletedIdsSet.has(w.id));
+        allRecords = allRecords.filter(r => r && r.id && !deletedIdsSet.has(r.id) && !deletedIdsSet.has(r.weddingId));
+      }
     }
 
     function deduplicateAndNormalizeRecords() {
