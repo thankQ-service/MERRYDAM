@@ -69,6 +69,19 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
+    /* ── 축의금 접수 완료: 화면 중앙 플로팅 알림 (어두운 오버레이 없이 배경이 그대로 보이는 카드) ── */
+    #centerNoticeOverlay {
+      background: transparent;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .md-center-notice {
+      animation: mdCenterNoticeIn 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+    @keyframes mdCenterNoticeIn {
+      from { opacity: 0; transform: scale(0.9) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
     @page {
       size: A4 portrait;
       margin: 7mm;
@@ -80,6 +93,7 @@
       main,
       footer,
       #gateLockScreen,
+      #centerNoticeOverlay,
       #toastContainer {
         display: none !important;
       }
@@ -2670,6 +2684,7 @@
       doc, 
       setDoc, 
       deleteDoc, 
+      getDoc,
       onSnapshot, 
       writeBatch 
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
@@ -2844,12 +2859,61 @@
     let isVirtualTestDeleted = localStorage.getItem(LOCAL_DELETED_VIRTUAL_KEY) === 'true';
     let deletedIdsSet = new Set(JSON.parse(localStorage.getItem(LOCAL_DELETED_IDS_KEY) || '[]'));
 
-    function markIdDeleted(id) {
-      if (!id) return;
-      deletedIdsSet.add(id);
+    // ── 삭제 목록(묘비) ─────────────────────────────────────────
+    // 예식을 지우면 그 예식 ID와 축의금 문서 ID를 Firestore의 merrydam_meta/deleted_ids 문서에도
+    // 함께 남깁니다. 그래야 새로고침·다른 기기·릴레이 스냅샷·weddingMeta 병합 어느 경로로도
+    // 삭제한 예식이 되살아나지 않습니다.
+    const CLOUD_META_COLLECTION = 'merrydam_meta';
+    const CLOUD_DELETED_DOC_ID = 'deleted_ids';
+    let deletedIdsPushTimer = null;
+    let unsubscribeDeletedIds = null;
+
+    function persistDeletedIds() {
       try {
         localStorage.setItem(LOCAL_DELETED_IDS_KEY, JSON.stringify(Array.from(deletedIdsSet)));
       } catch (e) {}
+    }
+
+    function applyDeletedIdsLocally(ids) {
+      let merged = false;
+      (Array.isArray(ids) ? ids : []).forEach(id => {
+        if (id && !deletedIdsSet.has(id)) {
+          deletedIdsSet.add(id);
+          merged = true;
+        }
+      });
+      if (!merged) return false;
+      persistDeletedIds();
+      weddings = weddings.filter(w => !deletedIdsSet.has(w.id));
+      allRecords = allRecords.filter(r => !deletedIdsSet.has(r.id) && !deletedIdsSet.has(r.weddingId));
+      return true;
+    }
+
+    function scheduleDeletedIdsCloudPush(delay) {
+      if (deletedIdsPushTimer) clearTimeout(deletedIdsPushTimer);
+      deletedIdsPushTimer = setTimeout(() => { pushDeletedIdsToCloud(); }, typeof delay === 'number' ? delay : 700);
+    }
+
+    async function pushDeletedIdsToCloud() {
+      deletedIdsPushTimer = null;
+      try {
+        if (cloudAuthPromise) await cloudAuthPromise;
+        if (!db || !currentUser) return;
+        await setDoc(
+          doc(db, 'artifacts', appId, 'public', 'data', CLOUD_META_COLLECTION, CLOUD_DELETED_DOC_ID),
+          { ids: Array.from(deletedIdsSet).slice(-800), updatedAt: Date.now() },
+          { merge: true }
+        );
+      } catch (e) {
+        console.warn('Deleted-ids cloud push note:', e);
+      }
+    }
+
+    function markIdDeleted(id) {
+      if (!id) return;
+      deletedIdsSet.add(id);
+      persistDeletedIds();
+      scheduleDeletedIdsCloudPush();
     }
 
     // ==============================================================
@@ -2983,6 +3047,71 @@
       }, 3000);
     }
 
+    // ── 축의금 접수 완료: 화면 중앙 알림 카드 ─────────────────────
+    // · 어두운 전체 화면 오버레이를 깔지 않아 뒤의 장부가 그대로 보입니다.
+    // · 화면 아무 곳이나 클릭/터치하면 즉시 사라지고, 접수 입력창으로 포커스가 돌아갑니다.
+    let centerNoticeClose = null;
+
+    function showCenterNotice({ side, envelopeNum, guestName, amount, tickets }) {
+      if (typeof centerNoticeClose === 'function') centerNoticeClose();
+      const existing = document.getElementById('centerNoticeOverlay');
+      if (existing) existing.remove();
+
+      const sideKor = side === 'groom' ? '신랑측' : (side === 'bride' ? '신부측' : '미구분');
+      const sideColor = side === 'bride' ? 'text-rose-600' : (side === 'groom' ? 'text-blue-600' : 'text-stone-600');
+      const borderColor = side === 'bride' ? 'border-rose-200' : (side === 'groom' ? 'border-blue-200' : 'border-stone-200');
+      const sideDot = side === 'bride' ? 'bg-rose-500' : (side === 'groom' ? 'bg-blue-500' : 'bg-stone-500');
+      const num = String(envelopeNum || 0).padStart(3, '0');
+      const amountStr = Number(amount || 0).toLocaleString('ko-KR');
+      const ticketStr = Number(tickets || 0);
+
+      const overlay = document.createElement('div');
+      overlay.id = 'centerNoticeOverlay';
+      overlay.className = 'fixed inset-0 z-[160] flex items-center justify-center p-5';
+      overlay.setAttribute('role', 'alertdialog');
+      overlay.setAttribute('aria-live', 'assertive');
+      overlay.innerHTML = `
+        <div class="md-center-notice w-full max-w-[19rem] sm:max-w-sm rounded-[26px] bg-white ${borderColor} border-2 shadow-[0_26px_64px_-20px_rgba(28,25,23,0.5)] px-6 py-7 text-center select-none">
+          <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 text-xl">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <div class="flex items-center justify-center gap-1.5 text-[12px] font-bold tracking-wide ${sideColor}">
+            <span class="inline-block h-1.5 w-1.5 rounded-full ${sideDot}"></span>${sideKor}
+          </div>
+          <div class="mt-1 text-[54px] sm:text-[62px] font-black leading-none tracking-tight text-stone-900">#${num}</div>
+          <div class="mt-3 text-[17px] font-extrabold text-stone-900">접수되었습니다.</div>
+          <div class="mt-1.5 text-[13px] font-semibold text-stone-600 break-keep">${escapeHtml(guestName)} 님 · ${amountStr}원 · 식권 ${ticketStr}장</div>
+          <div class="mt-5 text-[11px] font-medium text-stone-400">화면을 누르면 닫힙니다</div>
+        </div>`;
+      document.body.appendChild(overlay);
+
+      let closed = false;
+      const close = () => {
+        if (closed) return;
+        closed = true;
+        clearTimeout(autoTimer);
+        document.removeEventListener('keydown', onKey, true);
+        if (centerNoticeClose === close) centerNoticeClose = null;
+        if (overlay.parentNode) overlay.remove();
+        // 닫히면 곧바로 다음 손님 성함을 입력할 수 있게 포커스 복귀
+        const guestEl = document.getElementById('guestName');
+        if (guestEl && currentUserRole === 'admin' && !mdGateLocked()) guestEl.focus();
+      };
+      const onKey = (ev) => {
+        if (ev.key === 'Enter' || ev.key === ' ' || ev.key === 'Escape') {
+          ev.preventDefault();
+          ev.stopPropagation();
+          close();
+        }
+      };
+      const autoTimer = setTimeout(close, 5000);
+
+      overlay.addEventListener('click', (ev) => { ev.preventDefault(); close(); });
+      overlay.addEventListener('touchstart', (ev) => { ev.preventDefault(); close(); }, { passive: false });
+      document.addEventListener('keydown', onKey, true);
+      centerNoticeClose = close;
+    }
+
     function openConfirmModal({ title, message, okText = '확인', isDanger = false, onConfirm }) {
       const modal = document.getElementById('confirmModal');
       const titleEl = document.getElementById('confirmModalTitle');
@@ -3034,131 +3163,10 @@
       return false;
     }
 
-    function generateVirtualDemoRecords() {
-      const coupleKey = '김도윤|한지민';
-      const baseTime = 1794710000000;
-      const groomGuests = [
-        { name: '김성훈', amount: 200000, adult: 2, child: 0, memo: '신랑 외삼촌', time: '12:15' },
-        { name: '박준영', amount: 100000, adult: 1, child: 0, memo: '대학동기', time: '12:18' },
-        { name: '이민수', amount: 100000, adult: 1, child: 1, memo: '직장동료 (개발팀)', time: '12:20' },
-        { name: '최현우', amount: 50000, adult: 1, child: 0, memo: '고교동창', time: '12:22' },
-        { name: '정태윤', amount: 150000, adult: 2, child: 1, memo: '입사동기', time: '12:25' },
-        { name: '강동원', amount: 300000, adult: 2, child: 0, memo: '작은아버지', time: '12:27' },
-        { name: '조현석', amount: 100000, adult: 1, child: 0, memo: '축구동호회', time: '12:30' },
-        { name: '윤재호', amount: 0, adult: 1, child: 0, memo: '계좌이체 완료 (빈봉투)', time: '12:32' },
-        { name: '장민기', amount: 50000, adult: 0, child: 0, memo: '대리접수 (식권미지급)', time: '12:35' },
-        { name: '임승환', amount: 100000, adult: 1, child: 0, memo: '군대동기', time: '12:37' },
-        { name: '한상우', amount: 200000, adult: 2, child: 2, memo: '사촌형 가족', time: '12:40' },
-        { name: '오세훈', amount: 100000, adult: 1, child: 0, memo: '거래처 팀장', time: '12:42' },
-        { name: '서지훈', amount: 50000, adult: 1, child: 0, memo: '중학교 동창', time: '12:44' },
-        { name: '신동혁', amount: 100000, adult: 1, child: 0, memo: '본부 파트장', time: '12:46' },
-        { name: '권혁진', amount: 500000, adult: 2, child: 0, memo: '큰아버지', time: '12:48' },
-        { name: '황인범', amount: 100000, adult: 1, child: 0, memo: '대학선배', time: '12:50' },
-        { name: '안재현', amount: 150000, adult: 2, child: 0, memo: '이웃사촌 부부', time: '12:52' },
-        { name: '송민호', amount: 100000, adult: 1, child: 0, memo: '고교친구', time: '12:55' }
-      ];
-
-      const brideGuests = [
-        { name: '한지혜', amount: 300000, adult: 2, child: 1, memo: '신부 큰이모', time: '12:16' },
-        { name: '김서연', amount: 100000, adult: 1, child: 0, memo: '대학동기', time: '12:19' },
-        { name: '이지은', amount: 150000, adult: 2, child: 0, memo: '직장선배', time: '12:21' },
-        { name: '박소연', amount: 100000, adult: 1, child: 0, memo: '고교동창', time: '12:24' },
-        { name: '최유진', amount: 50000, adult: 1, child: 0, memo: '필라테스 모임', time: '12:26' },
-        { name: '정수빈', amount: 200000, adult: 1, child: 0, memo: '단짝친구', time: '12:29' },
-        { name: '강미나', amount: 0, adult: 1, child: 0, memo: '사전 계좌이체 (빈봉투)', time: '12:31' },
-        { name: '조은비', amount: 100000, adult: 1, child: 1, memo: '전 직장동료', time: '12:34' },
-        { name: '윤보미', amount: 100000, adult: 1, child: 0, memo: '대학원 동기', time: '12:36' },
-        { name: '장예원', amount: 50000, adult: 0, child: 0, memo: '봉투만 전달 (식권미지급)', time: '12:39' },
-        { name: '임나연', amount: 500000, adult: 2, child: 0, memo: '외숙모', time: '12:41' },
-        { name: '한소희', amount: 100000, adult: 1, child: 0, memo: '디자인팀 동료', time: '12:43' },
-        { name: '오하영', amount: 150000, adult: 2, child: 0, memo: '사촌언니 부부', time: '12:45' },
-        { name: '서현진', amount: 100000, adult: 1, child: 0, memo: '고등학교 친구', time: '12:49' },
-        { name: '신세경', amount: 200000, adult: 2, child: 1, memo: '작은이모 가족', time: '12:53' },
-        { name: '권유리', amount: 100000, adult: 1, child: 0, memo: '동아리 후배', time: '12:56' }
-      ];
-
-      const demoRecords = [];
-      groomGuests.forEach((g, idx) => {
-        demoRecords.push({
-          id: `demo_rec_g_${idx + 1}`,
-          weddingId: VIRTUAL_DEMO_WEDDING_ID,
-          weddingCoupleKey: coupleKey,
-          envelopeNum: idx + 1,
-          side: 'groom',
-          guestName: g.name,
-          amount: g.amount,
-          adultTickets: g.adult,
-          childTickets: g.child,
-          tickets: g.adult + g.child,
-          memo: g.memo,
-          timeStr: g.time,
-          createdAt: baseTime + (idx * 1000),
-          updatedAt: baseTime + (idx * 1000)
-        });
-      });
-
-      brideGuests.forEach((b, idx) => {
-        demoRecords.push({
-          id: `demo_rec_b_${idx + 1}`,
-          weddingId: VIRTUAL_DEMO_WEDDING_ID,
-          weddingCoupleKey: coupleKey,
-          envelopeNum: idx + 1,
-          side: 'bride',
-          guestName: b.name,
-          amount: b.amount,
-          adultTickets: b.adult,
-          childTickets: b.child,
-          tickets: b.adult + b.child,
-          memo: b.memo,
-          timeStr: b.time,
-          createdAt: baseTime + 500 + (idx * 1000),
-          updatedAt: baseTime + 500 + (idx * 1000)
-        });
-      });
-
-      return demoRecords;
-    }
-
+    // [2026-12-08] 더미·테스트·복원 예식을 코드에서 매번 다시 만들던 시드 로직을 제거했습니다.
+    // 예식은 관리자가 직접 등록하거나 Firestore에서만 내려오며, 삭제한 예식은 어떤 경로로도 되살아나지 않습니다.
     function getSeededDefaults() {
-      const today = new Date();
-      const defaultDateStr = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
-      const seededWeddings = [];
-      let seededRecords = [];
-
-      if (!deletedIdsSet.has(RESTORED_JEON_LEE_WEDDING_ID)) {
-        seededWeddings.push({
-          id: RESTORED_JEON_LEE_WEDDING_ID,
-          date: defaultDateStr,
-          time: '14:00 (2시)',
-          groomName: '전훈택',
-          brideName: '이소정',
-          venue: '메리담 웨딩홀',
-          isSeparateMode: false,
-          password: '1234',
-          groomPassword: '',
-          bridePassword: '',
-          createdAt: 1794700000000
-        });
-      }
-
-      if (!deletedIdsSet.has(VIRTUAL_DEMO_WEDDING_ID)) {
-        seededWeddings.push({
-          id: VIRTUAL_DEMO_WEDDING_ID,
-          date: defaultDateStr,
-          time: '13:00 (1시)',
-          groomName: '김도윤',
-          brideName: '한지민',
-          venue: '메리담 더그랜드홀 2층 (테스트 예식)',
-          isSeparateMode: false,
-          password: '5555',
-          groomPassword: '',
-          bridePassword: '',
-          createdAt: 1794710000000
-        });
-        seededRecords = generateVirtualDemoRecords().filter(r => !deletedIdsSet.has(r.id));
-      }
-
-      return { seededWeddings, seededRecords };
+      return { seededWeddings: [], seededRecords: [] };
     }
 
     function scanAllLocalStorageForRecovery() {
@@ -3262,17 +3270,9 @@
 
       weddings = unifiedWeddings;
 
-      // 전훈택 ♥ 이소정 예식이 하나도 없다면 기본 복원 예식 보장
-      let primaryJeonLee = weddings.find(w =>
-        String(w.groomName || '').trim() === '전훈택' && String(w.brideName || '').trim() === '이소정'
-      );
-      if (!primaryJeonLee && !deletedIdsSet.has(RESTORED_JEON_LEE_WEDDING_ID)) {
-        const { seededWeddings } = getSeededDefaults();
-        if (seededWeddings.length > 0) {
-          primaryJeonLee = seededWeddings[0];
-          weddings.push(primaryJeonLee);
-        }
-      }
+      // [2026-12-08] 전훈택 ♥ 이소정 예식을 코드로 강제 복원하던 블록을 제거했습니다.
+      // 이제 이 예식도 다른 예식과 똑같이 Firestore에 있을 때만 보이고, 삭제하면 다시 생기지 않습니다.
+      const primaryJeonLee = null;
 
       // 3. 레코드에 내장된 예식 메타정보(weddingMeta)로 누락된 예식 자동 복원 및 예식 ID 매핑
       const validWeddingMap = new Map(weddings.map(w => [w.id, w]));
@@ -3435,8 +3435,8 @@
     }
 
     function loadInitialLocalState() {
-      // 혹시 이전에 전훈택·이소정 복원 ID가 삭제 목록에 들어갔다면 해제
-      deletedIdsSet.delete(RESTORED_JEON_LEE_WEDDING_ID);
+      // [2026-12-08] 삭제 목록에 들어간 예식 ID를 임의로 해제하던 코드를 제거했습니다.
+      // 삭제는 어느 기기에서든 영구히 유지되어야 합니다.
 
       const { seededWeddings, seededRecords } = getSeededDefaults();
       const { recoveredWeddings, recoveredRecords } = scanAllLocalStorageForRecovery();
@@ -3801,16 +3801,18 @@
       let changed = false;
 
       if (Array.isArray(payload.deletedIds)) {
+        let tombstoneChanged = false;
         payload.deletedIds.forEach(dId => {
-          if (dId && dId !== RESTORED_JEON_LEE_WEDDING_ID && !deletedIdsSet.has(dId)) {
+          if (dId && !deletedIdsSet.has(dId)) {
             deletedIdsSet.add(dId);
-            changed = true;
+            tombstoneChanged = true;
           }
         });
-        if (changed) {
-          try {
-            localStorage.setItem(LOCAL_DELETED_IDS_KEY, JSON.stringify(Array.from(deletedIdsSet)));
-          } catch (e) {}
+        if (tombstoneChanged) {
+          changed = true;
+          persistDeletedIds();
+          weddings = weddings.filter(w => !deletedIdsSet.has(w.id));
+          allRecords = allRecords.filter(r => !deletedIdsSet.has(r.id) && !deletedIdsSet.has(r.weddingId));
         }
       }
 
@@ -5132,6 +5134,38 @@
       }
     }
 
+    async function deleteCloudDocs(collectionName, docIds) {
+      const ids = (Array.isArray(docIds) ? docIds : []).filter(Boolean);
+      if (ids.length === 0) return;
+      let firestoreOk = false;
+      try {
+        if (cloudAuthPromise) await cloudAuthPromise;
+        if (db && currentUser) {
+          // Firestore writeBatch는 500건 단위까지만 허용 → 400건씩 나눠 삭제
+          for (let i = 0; i < ids.length; i += 400) {
+            const chunk = ids.slice(i, i + 400);
+            const batch = writeBatch(db);
+            chunk.forEach(id => batch.delete(doc(db, 'artifacts', appId, 'public', 'data', collectionName, id)));
+            await batch.commit();
+          }
+          firestoreOk = true;
+        }
+      } catch (err) {
+        console.warn(`Cloud batch delete (${collectionName}) note:`, err);
+      }
+
+      if (!firestoreOk) {
+        ids.forEach(id => broadcastGlobalEvent({
+          type: 'delete_id',
+          targetId: id,
+          deletedIds: Array.from(deletedIdsSet),
+          ts: Date.now()
+        }));
+      } else {
+        notifyLocalTabs();
+      }
+    }
+
     async function initCloudConnection() {
       const parsedConfig = resolveFirebaseConfig();
 
@@ -5177,6 +5211,24 @@
           return;
         }
 
+        // 예식·장부 스냅샷을 받기 전에 '삭제 목록'을 먼저 받아옵니다.
+        // 다른 기기에서 지운 예식이 이 기기의 로컬 사본 때문에 되살아나는 것을 막습니다.
+        try {
+          const deletedSnap = await getDoc(doc(db, 'artifacts', appId, 'public', 'data', CLOUD_META_COLLECTION, CLOUD_DELETED_DOC_ID));
+          if (deletedSnap.exists()) {
+            const metaData = deletedSnap.data() || {};
+            const remoteIds = Array.isArray(metaData.ids) ? metaData.ids : [];
+            applyDeletedIdsLocally(remoteIds);
+            const remoteSet = new Set(remoteIds);
+            const localOnly = Array.from(deletedIdsSet).filter(id => !remoteSet.has(id));
+            if (localOnly.length > 0) scheduleDeletedIdsCloudPush(1500);
+          } else if (deletedIdsSet.size > 0) {
+            scheduleDeletedIdsCloudPush(1500);
+          }
+        } catch (e) {
+          console.warn('Deleted-ids cloud fetch note:', e);
+        }
+
         // 보조 릴레이 SSE가 켜져 있었다면 중지 (Firestore 단일 실시간 채널로 깔끔하게 동작)
         if (globalEventSource) {
           globalEventSource.close();
@@ -5192,6 +5244,26 @@
         if (gateHint) {
           gateHint.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span><span>Firebase 실시간 연동됨</span>';
         }
+
+        // 삭제 목록 실시간 구독: 다른 기기에서 예식을 지우면 이 기기에서도 즉시 사라지고 다시 생기지 않습니다.
+        if (unsubscribeDeletedIds) { unsubscribeDeletedIds(); unsubscribeDeletedIds = null; }
+        unsubscribeDeletedIds = onSnapshot(
+          doc(db, 'artifacts', appId, 'public', 'data', CLOUD_META_COLLECTION, CLOUD_DELETED_DOC_ID),
+          (deletedSnap) => {
+            const metaData = deletedSnap.data();
+            if (!metaData || !Array.isArray(metaData.ids)) return;
+            if (!applyDeletedIdsLocally(metaData.ids)) return;
+            consolidateWeddingsAndRecords();
+            saveLocalBackup();
+            renderAdminWeddingsList();
+            if (activeWedding && deletedIdsSet.has(activeWedding.id)) {
+              exitWeddingToGate();
+            } else if (activeWedding) {
+              filterRecordsForActiveWedding();
+            }
+          },
+          (e) => { console.warn('Deleted-ids snapshot note:', e); }
+        );
 
         // RULE 1: strict path /artifacts/{appId}/public/data/{collectionName}
         const weddingsCol = collection(db, 'artifacts', appId, 'public', 'data', 'weddings');
@@ -5214,8 +5286,8 @@
             const cloudIds = new Set();
             snapshot.forEach(docSnap => {
               const data = docSnap.data();
-              if (data && data.id && !isDummyTestWedding(data)) {
-                deletedIdsSet.delete(data.id);
+              // 삭제 목록(deletedIdsSet)에 있는 예식은 클라우드에 남아 있어도 되살리지 않습니다.
+              if (data && data.id && !isDummyTestWedding(data) && !deletedIdsSet.has(data.id)) {
                 map.set(data.id, data);
                 cloudIds.add(data.id);
               }
@@ -5240,8 +5312,7 @@
               if (change.type === 'removed') {
                 markIdDeleted(docId);
                 weddings = weddings.filter(w => w.id !== docId);
-              } else if (data && docId && !isDummyTestWedding(data)) {
-                deletedIdsSet.delete(docId);
+              } else if (data && docId && !isDummyTestWedding(data) && !deletedIdsSet.has(docId)) {
                 const idx = weddings.findIndex(w => w.id === docId);
                 if (idx === -1) weddings.unshift(data);
                 else weddings[idx] = { ...weddings[idx], ...data };
@@ -5291,8 +5362,8 @@
             const cloudRecIds = new Set();
             snapshot.forEach(docSnap => {
               const data = docSnap.data();
-              if (data && data.id && !isDummyTestRecord(data)) {
-                deletedIdsSet.delete(data.id);
+              // 삭제된 예식·내역은 클라우드에 남아 있어도 되살리지 않습니다.
+              if (data && data.id && !isDummyTestRecord(data) && !deletedIdsSet.has(data.id) && !deletedIdsSet.has(data.weddingId)) {
                 map.set(data.id, data);
                 cloudRecIds.add(data.id);
               }
@@ -5317,8 +5388,7 @@
               if (change.type === 'removed') {
                 markIdDeleted(docId);
                 allRecords = allRecords.filter(r => r.id !== docId);
-              } else if (data && docId && !isDummyTestRecord(data)) {
-                deletedIdsSet.delete(docId);
+              } else if (data && docId && !isDummyTestRecord(data) && !deletedIdsSet.has(docId) && !deletedIdsSet.has(data.weddingId)) {
                 const idx = allRecords.findIndex(r => r.id === docId);
                 if (idx === -1) allRecords.unshift(data);
                 else allRecords[idx] = { ...allRecords[idx], ...data };
@@ -6370,8 +6440,12 @@
           updateAdminSharePreview(adminSelectedWeddingId);
           showToast('선택한 예식이 삭제되었습니다.', 'info');
 
+          // 삭제 목록을 Firestore에 먼저 남긴 뒤, 예식 문서와 그 예식의 축의금 문서를 실제로 삭제합니다.
+          await pushDeletedIdsToCloud();
+          await deleteCloudDocs('cash_gifts', toDeleteRecs.map(r => r.id));
           await deleteCloudDoc('weddings', wId);
           relayTombstones(toDeleteRecs.map(r => r.id));
+          scheduleDeletedIdsCloudPush(1500);   // 연결이 늦게 살아난 경우를 대비한 재전송(중복 저장 무해)
           await uploadFullSnapshotToCloud();
         }
       });
@@ -7136,8 +7210,7 @@
       saveLocalBackup();
       filterRecordsForActiveWedding();
 
-      const sideKor = side === 'groom' ? '신랑측' : (side === 'bride' ? '신부측' : '미구분');
-      showToast(`[${sideKor} #${String(envelopeNum).padStart(3, '0')}] ${guestName}님 ${amount.toLocaleString()}원 접수 완료 (식권 ${tickets}장)`, 'success');
+      showCenterNotice({ side, envelopeNum, guestName, amount, tickets });
 
       document.getElementById('guestName').value = '';
       document.getElementById('memo').value = '';
