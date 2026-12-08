@@ -2899,11 +2899,17 @@
       try {
         if (cloudAuthPromise) await cloudAuthPromise;
         if (!db || !currentUser) return;
-        await setDoc(
-          doc(db, 'artifacts', appId, 'public', 'data', CLOUD_META_COLLECTION, CLOUD_DELETED_DOC_ID),
-          { ids: Array.from(deletedIdsSet).slice(-800), updatedAt: Date.now() },
-          { merge: true }
-        );
+        const deletedDocRef = doc(db, 'artifacts', appId, 'public', 'data', CLOUD_META_COLLECTION, CLOUD_DELETED_DOC_ID);
+        // 다른 기기가 동시에 지운 목록을 덮어쓰지 않도록, 클라우드에 이미 있는 삭제 목록과 합쳐서 저장합니다.
+        const union = new Set(deletedIdsSet);
+        try {
+          const remoteSnap = await getDoc(deletedDocRef);
+          if (remoteSnap.exists()) {
+            const remoteIds = (remoteSnap.data() || {}).ids;
+            if (Array.isArray(remoteIds)) remoteIds.forEach(id => { if (id) union.add(id); });
+          }
+        } catch (e) {}
+        await setDoc(deletedDocRef, { ids: Array.from(union).slice(-800), updatedAt: Date.now() }, { merge: true });
       } catch (e) {
         console.warn('Deleted-ids cloud push note:', e);
       }
