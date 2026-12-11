@@ -3118,29 +3118,30 @@
         ? '최근 확인: ' + formatAccessTime(at) + (device ? ' (' + escapeHtml(device) + ')' : '')
         : '최근 확인 기록 없음';
       const sharedRow = (sLogins || sDown)
-        ? `<div class="rounded-lg border border-amber-200 bg-amber-50/80 px-2 py-1.5 sm:col-span-3">
+        ? `<div class="w-full rounded-lg border border-amber-200 bg-amber-50/80 px-2 py-1.5">
              <div class="text-[11px] font-extrabold text-amber-900">통합 비밀번호 접속 ${sLogins.toLocaleString()}회 · 엑셀 ${sDown.toLocaleString()}회</div>
              <div class="text-[10px] text-amber-800/70 mt-0.5">${metaLine(st.sharedLastAt, st.sharedLastDevice)}</div>
            </div>`
         : '';
       return `
-            <div class="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-1.5" onclick="event.stopPropagation()">
-              <div class="rounded-lg border border-blue-200 bg-blue-50/80 px-2 py-1.5">
-                <div class="text-[11px] font-extrabold text-blue-900">신랑측 접속 ${gLogins.toLocaleString()}회 · 엑셀 ${gDown.toLocaleString()}회</div>
-                <div class="text-[10px] text-blue-800/70 mt-0.5">${metaLine(st.groomLastAt, st.groomLastDevice)}</div>
+            <div class="flex flex-wrap items-stretch gap-1.5" onclick="event.stopPropagation()">
+              <div class="flex-1 min-w-[132px] rounded-lg border border-blue-200 bg-blue-50/80 px-2 py-1.5">
+                <div class="text-[11px] font-extrabold text-blue-900 leading-tight">신랑측 접속 ${gLogins.toLocaleString()}회 · 엑셀 ${gDown.toLocaleString()}회</div>
+                <div class="text-[10px] text-blue-800/70 mt-0.5 leading-tight">${metaLine(st.groomLastAt, st.groomLastDevice)}</div>
               </div>
-              <div class="rounded-lg border border-rose-200 bg-rose-50/80 px-2 py-1.5">
-                <div class="text-[11px] font-extrabold text-rose-900">신부측 접속 ${bLogins.toLocaleString()}회 · 엑셀 ${bDown.toLocaleString()}회</div>
-                <div class="text-[10px] text-rose-800/70 mt-0.5">${metaLine(st.brideLastAt, st.brideLastDevice)}</div>
+              <div class="flex-1 min-w-[132px] rounded-lg border border-rose-200 bg-rose-50/80 px-2 py-1.5">
+                <div class="text-[11px] font-extrabold text-rose-900 leading-tight">신부측 접속 ${bLogins.toLocaleString()}회 · 엑셀 ${bDown.toLocaleString()}회</div>
+                <div class="text-[10px] text-rose-800/70 mt-0.5 leading-tight">${metaLine(st.brideLastAt, st.brideLastDevice)}</div>
               </div>
               <button type="button" onclick="event.stopPropagation(); openAccessStatsModal('${w.id}')"
-                class="px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-bold text-[11px] whitespace-nowrap flex items-center justify-center gap-1 shadow-xs"
+                class="flex-none px-2.5 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 text-white font-bold text-[11px] whitespace-nowrap flex items-center justify-center gap-1 shadow-xs"
                 title="신랑측·신부측 최근 접속·다운로드 기록 보기">
                 <i class="fa-solid fa-clock-rotate-left text-[10px]"></i>
                 <span>상세 기록</span>
               </button>
               ${sharedRow}
             </div>`;
+
     }
 
     function renderAccessStatsDetail(st) {
